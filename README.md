@@ -1,4 +1,4 @@
-# 🚀 Stackbyte.dev Website
+# 🚀 Webtera Website
 
 > Modern, performant portfolio website built with Next.js, React, and GSAP. Featuring smooth animations, real-time status tracking, and a beautiful gradient-based design.
 
@@ -300,4 +300,4 @@ This project was **entirely developed using AI-assisted coding** (vibe coding). 
 
 ---
 
-Made with ❤️ by Fabrizio La Rosa
+
