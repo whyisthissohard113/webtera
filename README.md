@@ -300,4 +300,4 @@ This project was **entirely developed using AI-assisted coding** (vibe coding). 
 
 ---
 
-Made with ❤️ by Fabrizio La Rosa
+
