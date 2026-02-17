@@ -449,8 +449,8 @@ export default function Hero() {
             }}
             className="text-base sm:text-lg md:text-xl text-gray-400 max-w-2xl mb-8 md:mb-10 leading-relaxed max-md:opacity-100! max-md:translate-y-0! max-md:transform-none!"
           >
-            I&apos;m Fabrizio La Rosa — full-stack engineer, code artisan,
-            digital problem solver. Turning complex problems into elegant,
+            We are Webtera — A full-stack engineering, code artisans,
+            digital problem solving company. Turning complex problems into elegant,
             user-centric digital experiences.
           </p>
 
@@ -476,7 +476,7 @@ export default function Hero() {
             className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 border-t border-white/10 pt-6 md:pt-8"
           >
             {[
-              { value: "15+", label: "Years Experience" },
+              { value: "12+", label: "Years Experience" },
               { value: "63+", label: "Projects Completed" },
               { value: "100%", label: "Client Satisfaction" },
             ].map((stat, i) => (
