@@ -1,0 +1,14 @@
+{
+  "name": "Webtera",
+  "short_name": "Webtera",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "theme_color": "#0D1117",
+  "background_color": "#0D1117",
+  "display": "standalone"
+}

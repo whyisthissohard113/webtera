@@ -1,0 +1,9 @@
+# *
+User-agent: *
+Allow: /
+
+# Host
+Host: https://webtera.co.za
+
+# Sitemaps
+Sitemap: https://webtera.co.za/sitemap.xml
