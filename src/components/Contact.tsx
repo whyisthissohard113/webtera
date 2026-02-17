@@ -575,9 +575,13 @@ export default function Contact() {
                   ref={dot1Ref}
                   className="w-2 h-2 bg-green-500 rounded-full"
                 />
-                <span className="text-sm md:text-base font-medium">
-                  Build with Webtera.
-                </span>
+                <a
+                    href="tel:+27872553520"
+                    className="text-sm md:text-base font-medium"
+                >
+                  Click to call now
+                </a>
+
               </div>
               <div
                 ref={badge2Ref}
