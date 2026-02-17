@@ -90,12 +90,12 @@ const openSourceLibraries = [
     url: "https://lenis.studiofreight.com",
     category: "Scroll",
   },
-  {
+ /* {
     name: "React Turnstile",
     description: "Cloudflare Turnstile for React",
     url: "https://github.com/marsidev/react-turnstile",
     category: "Security",
-  },
+  },*/
 ];
 
 export default function Footer() {
