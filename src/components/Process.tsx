@@ -480,7 +480,7 @@ export default function Process() {
               }}
               className="relative z-10 text-white"
             >
-              Your vision. My code.
+              Your vision. Our code.
             </span>
             <br />
             <span
@@ -509,8 +509,8 @@ export default function Process() {
             }}
             className="text-base sm:text-lg md:text-xl text-gray-400 max-w-2xl mx-auto px-4"
           >
-            A streamlined process designed to take your project from concept to
-            reality efficiently.
+            A streamlined process designed efficiently to take your project from concept to
+            reality.
           </p>
         </div>
 
