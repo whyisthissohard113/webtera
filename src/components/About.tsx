@@ -42,7 +42,7 @@ const experiences = [
     year: "ERP",
     title: "Software Developers",
     company: "",
-    description: "Solid business technologies that Lay the foundation for your business.",
+    description: "Solid business technologies that lay the foundation for your business.",
     icon: GraduationCap,
   },
 ];
