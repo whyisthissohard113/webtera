@@ -18,13 +18,13 @@ const steps = [
     icon: MessageSquare,
     title: "Contact",
     description:
-      "We discuss your idea, requirements, and goals to understand the vision.",
+      "We explore your ideas, evaluate your requirements and engage with your goals to understand your vision.",
   },
   {
     icon: PenTool,
     title: "Plan",
     description:
-      "I create a detailed roadmap and technical architecture for your project.",
+      "We create a detailed roadmap and technical architecture for your project.",
   },
   {
     icon: Code2,
