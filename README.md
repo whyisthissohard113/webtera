@@ -2,17 +2,6 @@
 
 > Modern, performant portfolio website built with Next.js, React, and GSAP. Featuring smooth animations, real-time status tracking, and a beautiful gradient-based design.
 
-<div align="center">
-
-### 🎨 **100% Vibe Coded** 🎨
-
-**This entire project was crafted using AI-assisted development (vibe coding)**
-
-[![Vibe Coded](https://img.shields.io/badge/100%25-Vibe%20Coded-06B6D4?style=for-the-badge&logo=openai&logoColor=white&labelColor=0D1117)](https://github.com/fbrzlarosa/stackbyte-website)
-[![Prompt Engineered](https://img.shields.io/badge/Prompt-Engineered-A855F7?style=for-the-badge&logo=sparkles&logoColor=white&labelColor=0D1117)](https://github.com/fbrzlarosa/stackbyte-website)
-
-</div>
-
 [![Next.js](https://img.shields.io/badge/Next.js-16.0.4-black?style=flat-square&logo=next.js)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.2.0-61DAFB?style=flat-square&logo=react)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
@@ -68,8 +57,8 @@
 1. **Clone the repository**
 
    ```bash
-   git clone https://github.com/fbrzlarosa/stackbyte-website.git
-   cd stackbyte-website
+   git clone https://github.com/whyisthissohard113/webtera.git
+   
    ```
 
 2. **Install dependencies**
@@ -277,8 +266,12 @@ This project is open source and available under the [MIT License](LICENSE).
 
 ## 🔗 Links
 
-- **Live Site**: [stackbyte.dev](https://stackbyte.dev)
-- **Repository**: [GitHub](https://github.com/fbrzlarosa/stackbyte-website)
+- **Live Site**: [webtera](https://webtera.vercel.app)
+
+feedback... best viewed on desktop
+
+and I am still working on the contact form))
+- **Repository**: [GitHub](https://github.com/whyisthissohard113/webtera)
 
 ## 🙏 Acknowledgments
 
@@ -290,9 +283,7 @@ This project is open source and available under the [MIT License](LICENSE).
 
 <div align="center">
 
-### ✨ **Vibe Coding** ✨
-
-This project was **entirely developed using AI-assisted coding** (vibe coding). Every component, animation, and feature was crafted through iterative AI collaboration, demonstrating the power of modern AI development tools.
+Reworking Fabrizio La Rosa template
 
 **From concept to deployment, 100% vibe coded!** 🚀
 
