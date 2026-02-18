@@ -467,7 +467,7 @@ export default function Hero() {
               Start a Project
             </Button>
             <Button href="#process" variant="secondary" size="lg">
-              How I Work
+              How We Work
             </Button>
           </div>
 
