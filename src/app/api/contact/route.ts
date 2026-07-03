@@ -76,10 +76,11 @@ export async function POST(request: Request) {
       );
     }
 
+    const message = err.message || 'Unknown error';
+    console.error('Contact error details:', message);
     return NextResponse.json(
       {
-        error: 'Failed to send email. Please try again later.',
-        details: process.env.NODE_ENV === 'development' ? err.message : undefined
+        error: message,
       },
       { status: 500 }
     );

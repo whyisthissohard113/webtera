@@ -42,6 +42,7 @@ export default function Contact() {
     reset,
   } = useForm<FormData>();
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState("");
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -448,11 +449,17 @@ export default function Contact() {
 
   const onSubmit = async (data: FormData) => {
     try {
+      setStatus("idle");
       await axios.post("/api/contact", data);
       setStatus("success");
       reset();
     } catch (error) {
       console.error(error);
+      if (axios.isAxiosError(error) && error.response?.data?.error) {
+        setErrorMessage(error.response.data.error);
+      } else {
+        setErrorMessage("Something went wrong. Please try again.");
+      }
       setStatus("error");
     }
   };
@@ -750,8 +757,8 @@ export default function Contact() {
 
                   {status === "error" && (
                     <div className="flex items-center gap-2 text-red-400 bg-red-400/10 p-3 rounded-lg text-sm">
-                      <AlertCircle className="w-4 h-4" />
-                      Something went wrong. Please try again.
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      {errorMessage}
                     </div>
                   )}
                 </form>
