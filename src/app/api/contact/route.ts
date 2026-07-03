@@ -1,26 +1,10 @@
-import axios from 'axios';
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { name, email, message, token } = body;
-
-    if (!token) {
-      return NextResponse.json({ error: 'Captcha token missing' }, { status: 400 });
-    }
-
-    // Verify Turnstile Token
-    const verifyUrl = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
-    const result = await axios.post(verifyUrl, {
-      secret: process.env.TURNSTILE_SECRET_KEY,
-      response: token,
-    });
-
-    if (!result.data.success) {
-      return NextResponse.json({ error: 'Captcha validation failed' }, { status: 400 });
-    }
+    const { name, email, message } = body;
 
     // Send Email via SMTP (Brevo/Gmail/etc.)
     if (process.env.SMTP_HOST && process.env.SMTP_USER) {

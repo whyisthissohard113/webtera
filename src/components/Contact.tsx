@@ -4,16 +4,11 @@ import axios from "axios";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AlertCircle, CheckCircle2, Send } from "lucide-react";
-import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import Button from "./Button";
 
 gsap.registerPlugin(ScrollTrigger);
-
-const Turnstile = dynamic(() => import("react-turnstile"), {
-  ssr: false,
-});
 
 type FormData = {
   name: string;
@@ -47,9 +42,7 @@ export default function Contact() {
     reset,
   } = useForm<FormData>();
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
-  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [isMobile, setIsMobile] = useState(false);
-  const [shouldLoadTurnstile, setShouldLoadTurnstile] = useState(false);
 
   useEffect(() => {
     let timeoutId: NodeJS.Timeout;
@@ -84,29 +77,6 @@ export default function Contact() {
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
-
-  useEffect(() => {
-    if (!sectionRef.current) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && !shouldLoadTurnstile) {
-            setShouldLoadTurnstile(true);
-            observer.disconnect();
-          }
-        });
-      },
-      {
-        rootMargin: "200px",
-        threshold: 0.1,
-      }
-    );
-
-    observer.observe(sectionRef.current);
-
-    return () => observer.disconnect();
-  }, [shouldLoadTurnstile]);
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -477,16 +447,8 @@ export default function Contact() {
   }, [status]);
 
   const onSubmit = async (data: FormData) => {
-    if (!turnstileToken) {
-      alert("Please complete the captcha");
-      return;
-    }
-
     try {
-      await axios.post("/api/contact", {
-        ...data,
-        token: turnstileToken,
-      });
+      await axios.post("/api/contact", data);
       setStatus("success");
       reset();
     } catch (error) {
@@ -771,19 +733,6 @@ export default function Contact() {
                       )}
                     </div>
                   </div>
-
-                  {shouldLoadTurnstile && (
-                    <div className="w-full overflow-hidden">
-                      <Turnstile
-                        sitekey={
-                          process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||
-                          "1x00000000000000000000AA"
-                        }
-                        onVerify={(token) => setTurnstileToken(token)}
-                        theme="dark"
-                      />
-                    </div>
-                  )}
 
                   <Button
                     type="submit"
