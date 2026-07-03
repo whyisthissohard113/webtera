@@ -109,7 +109,7 @@ export async function POST(request: Request) {
 
       await transporter.sendMail({
         from: process.env.SMTP_FROM || `Stackbyte Contact <${process.env.SMTP_USER}>`,
-        to: process.env.CONTACT_EMAIL || process.env.SMTP_USER,
+        to: process.env.CONTACT_EMAIL || process.env.SMTP_TO || process.env.SMTP_USER,
         replyTo: email,
         subject: `New Contact from ${name}`,
         text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
