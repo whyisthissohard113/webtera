@@ -1,89 +1,65 @@
 import { NextResponse } from 'next/server';
-import nodemailer from 'nodemailer';
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
     const { name, email, message } = body;
 
-    // Send Email via SMTP
-    if (!process.env.SMTP_HOST || !process.env.SMTP_USER) {
-      console.log('Email sending skipped (no credentials). Data:', { name, email, message });
-      return NextResponse.json({ success: true });
+    if (!name || !email || !message) {
+      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    if (!process.env.SMTP_PASS) {
-      console.error('SMTP_PASS is missing in environment variables');
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) {
+      console.error('RESEND_API_KEY is not set');
       return NextResponse.json(
-        { error: 'Email service not properly configured' },
+        { error: 'Email service not configured' },
         { status: 500 }
       );
     }
 
-    const smtpPort = Number(process.env.SMTP_PORT) || 587;
+    const from = process.env.EMAIL_FROM || 'onboarding@resend.dev';
+    const to = process.env.CONTACT_EMAIL || process.env.EMAIL_TO || 'delivered@resend.dev';
 
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST.trim(),
-      port: smtpPort,
-      secure: false,
-      auth: {
-        user: process.env.SMTP_USER.trim(),
-        pass: process.env.SMTP_PASS.trim(),
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
       },
-      tls: {
-        rejectUnauthorized: false,
-      },
+      body: JSON.stringify({
+        from,
+        to,
+        reply_to: email,
+        subject: `New Contact from ${name}`,
+        text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
+        html: `
+          <h3>New Contact Message</h3>
+          <p><strong>Name:</strong> ${name}</p>
+          <p><strong>Email:</strong> <a href="mailto:${email}">${email}</a></p>
+          <p><strong>Message:</strong></p>
+          <p>${message.replace(/\n/g, '<br>')}</p>
+        `,
+      }),
     });
 
-    await transporter.sendMail({
-      from: process.env.SMTP_FROM || `Stackbyte Contact <${process.env.SMTP_USER}>`,
-      to: process.env.CONTACT_EMAIL || process.env.SMTP_TO || process.env.SMTP_USER,
-      replyTo: email,
-      subject: `New Contact from ${name}`,
-      text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
-      html: `
-        <h3>New Contact Message</h3>
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Email:</strong> <a href="mailto:${email}">${email}</a></p>
-        <p><strong>Message:</strong></p>
-        <p>${message.replace(/\n/g, '<br>')}</p>
-      `,
-    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      console.error('Resend API error:', data);
+      return NextResponse.json(
+        { error: data.message || data.error || 'Failed to send email' },
+        { status: 500 }
+      );
+    }
 
     return NextResponse.json({ success: true });
   } catch (error: unknown) {
-    console.error('Contact error:', error);
-    const err = error as { code?: string; message?: string };
-
-    // Provide more specific error messages
-    if (err.code === 'EAUTH') {
-      return NextResponse.json(
-        {
-          error: 'Email authentication failed. Please check your SMTP credentials in environment variables.',
-          details: 'Invalid SMTP username or password'
-        },
-        { status: 500 }
-      );
-    }
-
-    if (err.code === 'ECONNECTION' || err.code === 'ETIMEDOUT') {
-      return NextResponse.json(
-        {
-          error: 'Could not connect to email server. Please check your SMTP host and port settings.',
-          details: err.message
-        },
-        { status: 500 }
-      );
-    }
-
-    const message = err.message || 'Unknown error';
-    console.error('Contact error details:', message);
+    const err = error as { message?: string };
+    console.error('Contact error:', err.message || error);
     return NextResponse.json(
-      {
-        error: message,
-      },
+      { error: err.message || 'Failed to send email' },
       { status: 500 }
     );
   }
 }
-
