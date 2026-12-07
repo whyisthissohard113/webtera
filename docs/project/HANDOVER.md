@@ -1,13 +1,13 @@
 # Webtera handover
 
-**Next proposed mission:** Mission 06, OpenCode registration and security release readiness. Begin with WT-12 and WT-13 in [TASKS.md](TASKS.md).
+**Next proposed mission:** Mission 07, first-party privacy, telemetry cleanup and availability retirement. Start WT-08 and WT-14 in [TASKS.md](TASKS.md) after implementation approval. Continue the security release gate under WT-13 separately.
 
-1. Read [AGENTS.md](../../AGENTS.md), [project status](PROJECT-STATUS.md), and the [Mission 05 report](../reports/MISSION-05-SECURITY-PATCH.md). Review the local framework and API changes as separate groups.
-2. Register the eight existing roles in the intended OpenCode session and verify that Big Pickle can delegate and follow repository reporting rules. Reuse the companion definitions.
-3. Obtain sanitized Vercel installer, Node, Next.js and Sharp evidence. Review the remaining transitive advisories, contact POST rate limiting and native tracker compatibility. Keep secrets out of reports.
-4. Seek approval for the security release. Verify an approved preview build, mocked email delivery and legitimate status behaviour before deployment. Obtain a separate decision on integration cleanup and legal review.
+1. Read [AGENTS.md](../../AGENTS.md), [project status](PROJECT-STATUS.md), and the [Mission 06 report](../reports/MISSION-06-AGENT-RELEASE-READINESS.md). Select Big Pickle and use `00-orchestrator` to delegate approved cleanup to `02-cleanup-engineer`.
+2. Prepare the first-party privacy notice and verify both links and contact acknowledgement. Obtain legal review before publication, then remove approved vendor tracking and verify before/after requests.
+3. Coordinate desktop tracker shutdown with the owner, retire availability UI and status routes, and verify no heartbeat or polling remains. Preserve unrelated navigation and Resend.
+4. Obtain sanitized Vercel build and image-runtime evidence for the security release. Review in-scope dependency fixes, contact POST rate limiting, the preview smoke and a patched rollback target. Seek separate deployment approval.
 5. Save evidence in `docs/reports/`, then update status, tasks, decisions and this handover.
 
-Mission 05 passed normal npm install, production-mode build, TypeScript, ESLint and 40 mocked cases. Its loopback evidence is separate from the [Mission 04 public baseline](../reports/MISSION-04-BASELINE-SECURITY.md) and the [original Lighthouse report](../../lighthouse-report.html).
+Mission 05 passed normal npm install, production-mode build, TypeScript, ESLint and 40 mocked cases. GitHub now reports successful Vercel previews for `480c41f` and `e0a2a66`. The latest listed Production deployment points to `02002c2`. The [current review](../reports/MISSION-06-AGENT-RELEASE-READINESS.md) lists the exact evidence needed from the owner.
 
-OpenCode listed none of the eight kit roles from this checkout in Mission 04. Repository rules and report destinations take precedence over legacy kit output paths. Defer Iubenda and telemetry removal until security release review and approval of the privacy replacement.
+OpenCode 2.4.5 listed all eight project agents. The archived Big Pickle session invoked the auditor and returned a structured read-only handover. The owner confirmed the availability feature should be retired in Mission 07.
