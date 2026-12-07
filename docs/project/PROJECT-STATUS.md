@@ -1,6 +1,6 @@
 # Webtera project status
 
-Updated 7 December 2026. The shared workflow is established on `optimization/webtera-performance`. Application optimisation awaits approval.
+Updated 7 December 2026. The shared workflow and local security patch are on `optimization/webtera-performance`. Release awaits review and separate approval.
 
 | Mission | Status | Evidence |
 |---|---|---|
@@ -8,14 +8,15 @@ Updated 7 December 2026. The shared workflow is established on `optimization/web
 | 02 · Baseline validation | Incomplete | [Baseline report](../reports/MISSION-02-BASELINE.md). Build and fresh browser measurements remain open. |
 | 03 · Persistent project management | Complete | [Workflow setup report](../reports/MISSION-03-PROJECT-MANAGEMENT.md) |
 | 04 · Baseline completion and deployment security verification | Partial | [Build, security and Lighthouse report](../reports/MISSION-04-BASELINE-SECURITY.md) |
-| 05 · Image pipeline security and API hardening | Recommended, awaiting approval | [Tasks](TASKS.md) · [Handover](HANDOVER.md) |
+| 05 · Image pipeline security and API hardening | Implemented locally | [Security patch report](../reports/MISSION-05-SECURITY-PATCH.md) |
+| 06 · OpenCode registration and security release readiness | Recommended | [Handover](HANDOVER.md) |
 
-Mission 04 completed the local npm compatibility build, TypeScript check and three Lighthouse runs per profile. Median Performance was 66 desktop and 48 mobile. Historical desktop evidence remains separate. Lint failed with five errors and seven warnings. Browser smoke and local form validation were recorded.
+Mission 05 resolves Next.js 16.5.0 and Sharp 0.35.6, restricts the image optimiser and hardens contact and status locally. Normal npm clean install, production-mode build, TypeScript and ESLint passed. Forty mocked cases passed. Three local Lighthouse runs per device produced median Performance of 54 desktop and 43 mobile. The public deployment was outside the patch run.
 
 ## Outstanding blockers
 
-- Deployed Next.js and Sharp versions, image runtime and Vercel build inputs are unverified. Sanitized deployment evidence is pending. Security patching and other application changes need mission approval.
-- Standard npm restore hits a Lottie/React peer conflict. The approved legacy-peer compatibility restore worked for the site. The optional native desktop tracker dependency was absent.
-- Full keyboard traversal, reduced-motion coverage and the causes of local resource and browser security errors need follow-up. OpenCode did not list the eight Webtera roles for this checkout.
+- Deployed Next.js and Sharp versions, image runtime and Vercel build inputs remain unverified. The patch has no release approval.
+- Two transitive findings remain in the production dependency audit. The optional desktop tracker native dependency was unavailable locally, and contact rate limiting requires deployment review.
+- OpenCode did not list the eight Webtera roles for this checkout. Mobile browser logs still showed resource and security entries.
 
 See the [roadmap](ROADMAP.md) and [decision log](DECISIONS.md).
