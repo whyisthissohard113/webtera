@@ -1,4 +1,5 @@
 import DevToPosts from "@/components/DevToPosts";
+import { getDevToCover } from "@/lib/devToCover";
 import dynamic from "next/dynamic";
 
 async function getDevToPosts() {
@@ -51,7 +52,7 @@ async function getDevToPosts() {
           title: article.title || "Untitled",
           description: article.description || "",
           url: article.url || `https://dev.to/${devToUsername}/${article.id}`,
-          image: article.cover_image,
+          image: getDevToCover(article.cover_image),
           publishedAt: article.published_at || new Date().toISOString(),
           readTime: article.reading_time_minutes,
           reactions:

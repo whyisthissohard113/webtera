@@ -1,8 +1,11 @@
-// Simple in-memory store. 
-// WARNING: In Vercel Serverless, this resets on cold boot.
-// For production, use Vercel KV, Redis, or a real database.
+// Presence is process-local. Cold starts reset it and separate instances can
+// return different values. Use shared storage if consistent presence is required.
 
 type StatusType = 'online' | 'offline' | 'holidays';
+
+export function isStatusType(value: unknown): value is StatusType {
+  return value === 'online' || value === 'offline' || value === 'holidays';
+}
 
 interface StatusData {
   status: StatusType;

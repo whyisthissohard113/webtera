@@ -1,5 +1,6 @@
 "use client";
 
+import { contactEmailPattern, contactLimits } from "@/lib/contactFields";
 import axios from "axios";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -454,9 +455,9 @@ export default function Contact() {
       setStatus("success");
       reset();
     } catch (error) {
-      console.error(error);
-      if (axios.isAxiosError(error) && error.response?.data?.error) {
-        setErrorMessage(error.response.data.error);
+      const responseStatus = axios.isAxiosError(error) ? error.response?.status : undefined;
+      if (responseStatus === 400 || responseStatus === 413) {
+        setErrorMessage("Check your contact details and try again.");
       } else {
         setErrorMessage("Something went wrong. Please try again.");
       }
@@ -646,7 +647,11 @@ export default function Contact() {
                     </label>
                     <input
                       id="name"
-                      {...register("name", { required: "Name is required" })}
+                      maxLength={contactLimits.name}
+                      {...register("name", {
+                        required: "Name is required",
+                        validate: (name) => Boolean(name.trim()) || "Name is required",
+                      })}
                       className="w-full bg-black/30 border border-white/10 rounded-xl px-5 py-4 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/50 transition-all duration-300 text-white placeholder-gray-500 hover:border-white/20"
                       placeholder="John Doe"
                     />
@@ -667,12 +672,15 @@ export default function Contact() {
                     <input
                       id="email"
                       type="email"
+                      maxLength={contactLimits.email}
                       {...register("email", {
                         required: "Email is required",
                         pattern: {
-                          value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                          value: contactEmailPattern,
                           message: "Invalid email address",
                         },
+                        validate: (email) =>
+                          email.split("@")[0].length <= 64 || "Invalid email address",
                       })}
                       className="w-full bg-black/30 border border-white/10 rounded-xl px-5 py-4 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/50 transition-all duration-300 text-white placeholder-gray-500 hover:border-white/20"
                       placeholder="john@example.com"
@@ -694,8 +702,10 @@ export default function Contact() {
                     <textarea
                       id="message"
                       rows={5}
+                      maxLength={contactLimits.message}
                       {...register("message", {
                         required: "Message is required",
+                        validate: (message) => Boolean(message.trim()) || "Message is required",
                       })}
                       className="w-full bg-black/30 border border-white/10 rounded-xl px-5 py-4 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/50 transition-all duration-300 resize-none text-white placeholder-gray-500 hover:border-white/20"
                       placeholder="Tell us about your project..."
