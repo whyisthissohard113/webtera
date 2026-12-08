@@ -9,12 +9,12 @@
 | WT-05 | High | Done | Establish shared project files and archive both reports. See [Mission 03](../reports/MISSION-03-PROJECT-MANAGEMENT.md). |
 | WT-06 | Critical | Patched locally, preview success reported | Next.js 16.5.0 and Sharp 0.35.6 verified locally. GitHub reports two patched Vercel previews. Production source revision still predates the patch and runtime evidence is pending. |
 | WT-07 | High | Done locally | Contact and status hardening, client validation and tracker logging verified with mocked tests. Production abuse controls and native tracker smoke remain open. |
-| WT-08 | High | Pending implementation approval | Replace the hosted privacy notice and remove Iubenda and agreed telemetry. Preserve Resend and contact acknowledgement, flag legal review, and verify network requests. Retire presence under WT-14. |
+| WT-08 | High | Implemented locally, legal review pending | First-party `/privacy` draft added and linked from Contact and Footer. Iubenda, GA, Vercel Analytics and Speed Insights removed from code, locks, env example and README. QA confirms no banned strings in served HTML/chunks and a generic contact failure without a provider key. See [Mission 07](../reports/MISSION-07-INTEGRATION-CLEANUP.md). |
 | WT-09 | High | Pending approval | Optimise hero paint, startup JavaScript and animation. Record equivalent before-and-after measurements. |
 | WT-10 | Medium | Pending approval | Tune fonts, images and CSS. Review dependency candidates and align public host, redirects and crawler metadata. |
 | WT-11 | Medium | Pending approval | Complete release QA and document rollback. Seek explicit deployment approval. |
 | WT-12 | Medium | Done | Eight OpenCode roles discovered, with a completed Big Pickle invocation of the website auditor and a structured read-only handover. |
 | WT-13 | High | Reviewed, release gated | Confirm Vercel runtime and build settings, approve the narrow dependency follow-up or record risk acceptance, review rate limiting and choose a patched rollback target. |
-| WT-14 | High | Scope confirmed, pending implementation approval | Retire the availability indicator, desktop heartbeat, status API and navbar polling. Coordinate any workstation shutdown and preserve contact and unrelated navigation. |
+| WT-14 | High | Retired locally, operator confirmation pending | Availability indicator, navbar polling, status API and store, desktop tracker and Windows wrappers removed. `/api/status` returns 404 by design. Confirm no tracker runs on other workstations and retire the Vercel env names and firewall rule. See [Mission 07](../reports/MISSION-07-INTEGRATION-CLEANUP.md). |
 
-See [Mission 06](../reports/MISSION-06-AGENT-RELEASE-READINESS.md) for the release checklist and cleanup brief, and [Mission 05](../reports/MISSION-05-SECURITY-PATCH.md) for patch results.
+See [Mission 07](../reports/MISSION-07-INTEGRATION-CLEANUP.md) for the cleanup evidence and remaining owner actions, [Mission 06](../reports/MISSION-06-AGENT-RELEASE-READINESS.md) for the release checklist and [Mission 05](../reports/MISSION-05-SECURITY-PATCH.md) for patch results.

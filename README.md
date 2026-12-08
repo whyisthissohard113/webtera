@@ -1,6 +1,6 @@
 # 🚀 Webtera Website
 
-> Modern, performant portfolio website built with Next.js, React, and GSAP. Featuring smooth animations, real-time status tracking, and a beautiful gradient-based design.
+> Modern, performant portfolio website built with Next.js, React, and GSAP. Featuring smooth animations and a beautiful gradient-based design.
 
 [![Next.js](https://img.shields.io/badge/Next.js-16.0.4-black?style=flat-square&logo=next.js)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.2.0-61DAFB?style=flat-square&logo=react)](https://react.dev/)
@@ -13,8 +13,8 @@
 - 🎭 **GSAP Animations** - Advanced 3D animations and scroll-triggered effects
 - 📱 **Fully Responsive** - Optimized for all devices (mobile, tablet, desktop)
 - ⚡ **Performance Optimized** - Built with Next.js 16 for optimal speed
-- 🎯 **Real-time Status** - Live status tracking (Online/Offline/Holidays)
 - 📧 **Contact Form** - Integrated contact form with Cloudflare Turnstile
+- 🔒 **First-party Privacy Notice** - Draft notice served from `/privacy`
 - 🌐 **SEO Optimized** - Complete SEO setup with sitemap generation
 - 🎨 **Custom Scrollbar** - Beautiful gradient scrollbars throughout
 
@@ -76,10 +76,6 @@
    Create a `.env.local` file in the root directory:
 
    ```env
-   # Status Tracker
-   STATUS_API_SECRET=your_secure_secret_here
-   TRACKER_API_URL=http://localhost:3000/api/status
-
    # Contact Form (Brevo/SendGrid)
    SMTP_HOST=smtp-relay.brevo.com
    SMTP_PORT=587
@@ -96,9 +92,6 @@
    NEXT_PUBLIC_SOCIAL_GITHUB=https://github.com/yourusername
    NEXT_PUBLIC_SOCIAL_LINKEDIN=https://linkedin.com/in/yourprofile
    NEXT_PUBLIC_SOCIAL_DEVTO=https://dev.to/yourusername
-
-   # Privacy Policy (Iubenda)
-   NEXT_PUBLIC_IUBENDA_POLICY_ID=your_policy_id
    ```
 
 4. **Run the development server**
@@ -113,69 +106,6 @@
 
    Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## 📊 Status Tracker
-
-The website features a real-time status system that displays your availability (Online/Offline/Holidays) on the homepage.
-
-### How It Works
-
-1. **Status Store** (`src/lib/statusStore.ts`)
-
-   - In-memory store for status data
-   - ⚠️ **Note**: In Vercel Serverless, this resets on cold boot
-   - For production, consider using Vercel KV, Redis, or a database
-
-2. **API Endpoint** (`src/app/api/status/route.ts`)
-
-   - `GET /api/status` - Retrieves current status
-   - `POST /api/status` - Updates status (requires secret)
-
-3. **Tracker Script** (`scripts/tracker.js`)
-   - Monitors desktop idle time
-   - Automatically updates status based on activity
-   - Runs every 30 seconds
-
-### Running the Status Tracker
-
-#### Manual Execution
-
-```bash
-npm run tracker
-# or
-node scripts/tracker.js
-```
-
-#### Automatic Execution (Windows)
-
-Use the provided PowerShell scripts:
-
-```powershell
-# Setup autostart
-.\scripts\setup-windows-autostart.ps1
-
-# Or run hidden
-.\scripts\run-tracker-hidden.ps1
-```
-
-For more details, see [`scripts/README-WINDOWS.md`](scripts/README-WINDOWS.md)
-
-#### Automatic Execution (Linux/Mac)
-
-Use PM2 or systemd:
-
-```bash
-# With PM2
-pm2 start scripts/tracker.js --name status-tracker
-pm2 save
-pm2 startup
-```
-
-### Status Values
-
-- `online` - User is active (idle time < 60 seconds)
-- `offline` - User is away (idle time ≥ 60 seconds)
-- `holidays` - Manual status for holidays/vacation
-
 ## 🏗️ Project Structure
 
 ```
@@ -184,14 +114,10 @@ stackbyte-website/
 │   ├── favicon.ico
 │   ├── og-image.jpg
 │   └── sitemap.xml
-├── scripts/               # Utility scripts
-│   ├── tracker.js         # Status tracker script
-│   └── setup-windows-autostart.ps1
 ├── src/
 │   ├── app/              # Next.js app directory
 │   │   ├── api/          # API routes
-│   │   │   ├── contact/  # Contact form endpoint
-│   │   │   └── status/   # Status API
+│   │   │   └── contact/  # Contact form endpoint
 │   │   ├── layout.tsx
 │   │   └── page.tsx
 │   ├── components/       # React components
@@ -202,7 +128,6 @@ stackbyte-website/
 │   │   ├── Footer.tsx
 │   │   └── ...
 │   ├── lib/              # Utilities
-│   │   ├── statusStore.ts
 │   │   └── utils.ts
 │   └── types/            # TypeScript types
 └── package.json
@@ -217,7 +142,6 @@ stackbyte-website/
 - **Contact** - Contact form with validation
 - **ReadyToStart** - Call-to-action section
 - **Footer** - Footer with open source modal
-- **StatusBadge** - Real-time status indicator
 
 ## 🚀 Deployment
 
@@ -225,12 +149,10 @@ stackbyte-website/
 
 Make sure to set all environment variables in your deployment platform:
 
-- `STATUS_API_SECRET` - Secure secret for status API
 - `SMTP_*` - Email configuration
 - `NEXT_PUBLIC_TURNSTILE_SITE_KEY` - Cloudflare Turnstile
 - `TURNSTILE_SECRET_KEY` - Cloudflare Turnstile secret
 - `NEXT_PUBLIC_SOCIAL_*` - Social media links
-- `NEXT_PUBLIC_IUBENDA_POLICY_ID` - Privacy policy ID
 
 ## 📝 Available Scripts
 
@@ -238,9 +160,16 @@ Make sure to set all environment variables in your deployment platform:
 - `npm run build` - Build for production
 - `npm run start` - Start production server
 - `npm run lint` - Run ESLint
-- `npm run tracker` - Start status tracker
 
 ## 🔧 Configuration
+
+### Privacy
+
+The privacy notice is served from the first-party `/privacy` route (`src/app/privacy/page.tsx`) and is linked from the contact form and footer. The notice is a draft pending legal review; do not treat it as a final or compliance-approved policy.
+
+### Availability
+
+The real-time availability indicator, status API, navbar polling and desktop tracker were retired. The site no longer exposes availability status or polls a status endpoint.
 
 ### Email Setup (Brevo)
 

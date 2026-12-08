@@ -1,27 +1,12 @@
 "use client";
 
 import { gsap } from "gsap";
-import {
-  Activity,
-  Clock,
-  Github,
-  Globe,
-  Linkedin,
-  Mail,
-  MapPin,
-  MessageSquare,
-  ShieldCheck,
-  Wifi,
-  X,
-  Zap,
-} from "lucide-react";
+import { Github, Linkedin, Mail } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useBackground } from "../context/BackgroundContext";
 import Button from "./Button";
 import Logo from "./Logo";
-
-type StatusType = "online" | "offline" | "holidays";
 
 function DevToIcon() {
   return (
@@ -53,11 +38,6 @@ const navLinks = [
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [status, setStatus] = useState<StatusType>("offline");
-  const [loading, setLoading] = useState(true);
-  const [showStatusModal, setShowStatusModal] = useState(false);
-  const [isClosingModal, setIsClosingModal] = useState(false);
-  const [time, setTime] = useState("");
   const { cycleTheme } = useBackground();
   const navRef = useRef<HTMLElement>(null);
   const hamburgerLine1Ref = useRef<HTMLSpanElement>(null);
@@ -66,8 +46,6 @@ export default function Navbar() {
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const mobileMenuContentRef = useRef<HTMLDivElement>(null);
   const mobileMenuLinksRef = useRef<(HTMLDivElement | null)[]>([]);
-  const statusModalRef = useRef<HTMLDivElement>(null);
-  const statusModalContentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -165,148 +143,6 @@ export default function Navbar() {
     }
   }, [mobileMenuOpen]);
 
-  useEffect(() => {
-    if (!statusModalRef.current || !statusModalContentRef.current) return;
-
-    if (showStatusModal && !isClosingModal) {
-      gsap.set(statusModalRef.current, { opacity: 0 });
-      gsap.set(statusModalContentRef.current, {
-        opacity: 0,
-        scale: 0.95,
-        y: 20,
-      });
-
-      gsap.to(statusModalRef.current, {
-        opacity: 1,
-        duration: 0.3,
-      });
-
-      gsap.to(statusModalContentRef.current, {
-        opacity: 1,
-        scale: 1,
-        y: 0,
-        duration: 0.4,
-        ease: "power2.out",
-      });
-    }
-  }, [showStatusModal, isClosingModal]);
-
-  useEffect(() => {
-    if (
-      !statusModalRef.current ||
-      !statusModalContentRef.current ||
-      !isClosingModal
-    )
-      return;
-
-    gsap.to(statusModalContentRef.current, {
-      opacity: 0,
-      scale: 0.95,
-      y: 20,
-      duration: 0.3,
-      ease: "power2.in",
-    });
-    gsap.to(statusModalRef.current, {
-      opacity: 0,
-      duration: 0.3,
-    });
-  }, [isClosingModal]);
-
-  const handleCloseModal = () => {
-    if (isClosingModal) return;
-    setIsClosingModal(true);
-    setTimeout(() => {
-      setShowStatusModal(false);
-      setIsClosingModal(false);
-    }, 300);
-  };
-
-  useEffect(() => {
-    const updateTime = () => {
-      setTime(
-        new Date().toLocaleTimeString("en-US", {
-          timeZone: "Europe/Rome",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-        })
-      );
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 10000);
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    const fetchStatus = async () => {
-      try {
-        const res = await fetch("/api/status");
-        const data = await res.json();
-        if (data.status) {
-          setStatus(data.status);
-        }
-      } catch (e) {
-        console.error("Failed to fetch status", e);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchStatus();
-    const interval = setInterval(fetchStatus, 10000);
-
-    return () => {
-      clearInterval(interval);
-    };
-  }, []);
-
-  const getStatusConfig = () => {
-    switch (status) {
-      case "online":
-        return {
-          label: "Online",
-          headline: "AVAILABLE",
-          message:
-            "We have a busy body active at their desk. It's a great time to reach out for a quick response.",
-          color: "bg-emerald-500",
-          textColor: "text-emerald-400",
-          borderColor: "border-emerald-500/30",
-          bgColor: "bg-emerald-500/10",
-          glow: "shadow-[0_0_30px_-10px_rgba(16,185,129,0.3)]",
-          responseTime: "Fast",
-        };
-      case "holidays":
-        return {
-          label: "On Leave",
-          headline: "ON VACATION",
-          message:
-            "Oops we currently away taking some time off. We'll get back to you as soon as we return.",
-          color: "bg-amber-500",
-          textColor: "text-amber-400",
-          borderColor: "border-amber-500/30",
-          bgColor: "bg-amber-500/10",
-          glow: "shadow-[0_0_30px_-10px_rgba(245,158,11,0.3)]",
-          responseTime: "Slow",
-        };
-      case "offline":
-      default:
-        return {
-          label: "Offline",
-          headline: "AWAY",
-          message:
-            "Everyone is currently creating amazing applications. Feel free to leave a message, We'll reply when as soon as possible.",
-          color: "bg-zinc-500",
-          textColor: "text-zinc-400",
-          borderColor: "border-zinc-500/30",
-          bgColor: "bg-zinc-500/10",
-          glow: "shadow-[0_0_30px_-10px_rgba(113,113,122,0.2)]",
-          responseTime: "Later",
-        };
-    }
-  };
-
-  const config = getStatusConfig();
-
   return (
     <>
       <nav
@@ -353,54 +189,14 @@ export default function Navbar() {
 
             <div className="w-px h-6 bg-white/10 mx-2" />
             <div className="hidden md:flex items-center gap-6 lg:gap-4">
-              {/* Status Badge */}
-              {!loading && (
-                <button
-                  onClick={() => setShowStatusModal(true)}
-                  className="hidden md:flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition-colors cursor-pointer group text-xs"
-                >
-                  <span className="relative flex h-2 w-2">
-                    <span
-                      className={`animate-ping absolute inline-flex h-full w-full rounded-full ${config.color} opacity-75`}
-                    ></span>
-                    <span
-                      className={`relative inline-flex rounded-full h-2 w-2 ${config.color}`}
-                    ></span>
-                  </span>
-                  <span className="font-bold text-white leading-none tracking-wide">
-                    {config.headline}
-                  </span>
-                </button>
-              )}
-
               <Button href="#contact" variant="gradient" size="sm">
                 Let&apos;s Talk
               </Button>
             </div>
           </div>
 
-          {/* Mobile Status Badge and Menu Toggle */}
+          {/* Mobile Menu Toggle */}
           <div className="md:hidden flex items-center gap-3">
-            {/* Status Badge - Mobile */}
-            {!loading && (
-              <button
-                onClick={() => setShowStatusModal(true)}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition-colors cursor-pointer group text-xs"
-              >
-                <span className="relative flex h-2 w-2">
-                  <span
-                    className={`animate-ping absolute inline-flex h-full w-full rounded-full ${config.color} opacity-75`}
-                  ></span>
-                  <span
-                    className={`relative inline-flex rounded-full h-2 w-2 ${config.color}`}
-                  ></span>
-                </span>
-                <span className="font-bold text-white leading-none tracking-wide">
-                  {config.headline}
-                </span>
-              </button>
-            )}
-
             <button
               className="text-white relative z-50 p-2 cursor-pointer focus:outline-none"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -497,149 +293,6 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Status Modal */}
-      {(showStatusModal || isClosingModal) && (
-        <div
-          ref={statusModalRef}
-          onClick={handleCloseModal}
-          className="fixed inset-0 bg-black/60 backdrop-blur-md z-[99999] flex items-center justify-center p-4"
-        >
-          <div
-            ref={statusModalContentRef}
-            onClick={(e) => e.stopPropagation()}
-            className={`bg-[#0D1117] border ${config.borderColor} rounded-2xl p-6 sm:p-8 max-w-md w-full relative shadow-2xl overflow-hidden`}
-          >
-            {/* Background Decoration */}
-            <div
-              className={`absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-${config.color.replace(
-                "bg-",
-                ""
-              )} to-transparent opacity-50`}
-            />
-            <div
-              className={`absolute -top-20 -right-20 w-64 h-64 ${config.color} opacity-[0.03] blur-[80px] rounded-full pointer-events-none`}
-            />
-
-            <div className="absolute top-0 right-0 p-5 z-50">
-              <button
-                onClick={handleCloseModal}
-                className="text-gray-500 hover:text-white transition-colors cursor-pointer p-1 hover:bg-white/5 rounded-lg"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Header */}
-            <div className="flex flex-col gap-4 mb-8 relative z-10">
-              <div className="inline-flex items-center gap-3">
-                <div
-                  className={`relative flex items-center justify-center w-12 h-12 rounded-xl ${config.bgColor} border border-white/5`}
-                >
-                  <Activity className={`w-6 h-6 ${config.textColor}`} />
-                  {status === "online" && (
-                    <span
-                      className={`absolute top-0 right-0 -mt-1 -mr-1 w-3 h-3 ${config.color} rounded-full border-2 border-[#0D1117]`}
-                    />
-                  )}
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-xl font-black text-white tracking-tight">
-                      {config.headline}
-                    </h3>
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border ${config.borderColor} ${config.textColor} bg-opacity-10 font-mono uppercase tracking-wider`}
-                    >
-                      Live
-                    </span>
-                  </div>
-                  <p className="text-sm text-gray-400 font-medium">
-                    Status Monitor
-                  </p>
-                </div>
-              </div>
-              <p className="text-gray-300 leading-relaxed text-sm border-l-2 border-white/10 pl-4">
-                {config.message}
-              </p>
-            </div>
-
-            {/* Stats Grid */}
-            <div className="grid grid-cols-2 gap-3 mb-6 relative z-10">
-              <div className="p-3 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-colors">
-                <div className="flex items-center gap-2 text-gray-400 mb-1">
-                  <MapPin className="w-3.5 h-3.5" />
-                  <span className="text-xs uppercase tracking-wider font-semibold">
-                    Location
-                  </span>
-                </div>
-                <div className="text-sm text-white font-medium">Lucca, IT</div>
-              </div>
-              <div className="p-3 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-colors">
-                <div className="flex items-center gap-2 text-gray-400 mb-1">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span className="text-xs uppercase tracking-wider font-semibold">
-                    Local Time
-                  </span>
-                </div>
-                <div
-                  className="text-sm text-white font-medium"
-                  suppressHydrationWarning
-                >
-                  {time || "--:--"}
-                </div>
-              </div>
-              <div className="p-3 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-colors">
-                <div className="flex items-center gap-2 text-gray-400 mb-1">
-                  <MessageSquare className="w-3.5 h-3.5" />
-                  <span className="text-xs uppercase tracking-wider font-semibold">
-                    Response
-                  </span>
-                </div>
-                <div className={`text-sm font-medium ${config.textColor}`}>
-                  {config.responseTime}
-                </div>
-              </div>
-              <div className="p-3 rounded-xl bg-white/5 border border-white/5 hover:border-white/10 transition-colors">
-                <div className="flex items-center gap-2 text-gray-400 mb-1">
-                  <Wifi className="w-3.5 h-3.5" />
-                  <span className="text-xs uppercase tracking-wider font-semibold">
-                    Connection
-                  </span>
-                </div>
-                <div className="text-sm text-white font-medium">Stable</div>
-              </div>
-            </div>
-
-            {/* System Architecture Info */}
-            <div className="mb-6 relative z-10 bg-white/5 rounded-xl p-4 border border-white/5">
-              <div className="flex items-center gap-2 mb-2">
-                <Zap className="w-3.5 h-3.5 text-yellow-500" />
-                <span className="text-xs uppercase tracking-wider font-semibold text-gray-300">
-                  How it works
-                </span>
-              </div>
-              <p className="text-xs text-gray-400 leading-relaxed">
-                This status indicator is synced in real-time with my
-                computer&apos;s activity. It lets you know if I&apos;m currently
-                at my desk and available to chat, or if I&apos;m away and might
-                take a bit longer to respond.
-              </p>
-            </div>
-
-            {/* Footer */}
-            <div className="border-t border-white/5 pt-4 flex items-center justify-between text-xs text-gray-500 relative z-10">
-              <div className="flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-primary/60" />
-                <span>Verified Presence</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5" />
-                <span>Live Sync</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }

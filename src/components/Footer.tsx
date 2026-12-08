@@ -270,17 +270,13 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <a
-                  href={`https://www.iubenda.com/privacy-policy/${
-                    process.env.NEXT_PUBLIC_IUBENDA_POLICY_ID || ""
-                  }`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href="/privacy"
                   className="relative group hover:text-primary transition-colors cursor-pointer inline-block"
                 >
                   Privacy Policy
                   <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

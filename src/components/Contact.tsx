@@ -5,6 +5,7 @@ import axios from "axios";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AlertCircle, CheckCircle2, Send } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import Button from "./Button";
@@ -731,16 +732,12 @@ export default function Contact() {
                     <div className="text-sm">
                       <label htmlFor="privacy" className="text-gray-400">
                         I agree to the{" "}
-                        <a
-                          href={`https://www.iubenda.com/privacy-policy/${
-                            process.env.NEXT_PUBLIC_IUBENDA_POLICY_ID || ""
-                          }`}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                        <Link
+                          href="/privacy"
                           className="text-primary hover:underline cursor-pointer"
                         >
                           Privacy Policy
-                        </a>{" "}
+                        </Link>{" "}
                         and consent to the processing of my data.
                       </label>
                       {errors.privacy && (
