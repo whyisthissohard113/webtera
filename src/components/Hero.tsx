@@ -54,128 +54,21 @@ export default function Hero() {
   }, []);
 
   useEffect(() => {
-    if (!sectionRef.current || isMobile || prefersReducedMotion) return;
+    if (!sectionRef.current) return;
+
+    // Resolve media queries at effect time so the first run (where React state
+    // still holds its SSR defaults of false/false) cannot start desktop-only
+    // motion on a mobile or reduced-motion viewport.
+    if (
+      isMobile ||
+      prefersReducedMotion ||
+      window.matchMedia("(max-width: 767px)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
 
     const ctx = gsap.context(() => {
-      gsap.set(h1Ref.current, {
-        opacity: 0,
-        rotateX: 20,
-        z: -200,
-        x: -100,
-        scale: 0.8,
-        transformPerspective: 1500,
-      });
-
-      gsap.set(paraRef.current, {
-        opacity: 0,
-        y: 20,
-        z: -100,
-        rotateX: 10,
-        transformPerspective: 1000,
-      });
-
-      gsap.set(buttonsRef.current, {
-        opacity: 0,
-        y: 20,
-        z: -50,
-      });
-
-      gsap.set(statsRef.current, {
-        opacity: 0,
-        y: 20,
-        rotateX: 20,
-      });
-
-      gsap.set(
-        [
-          span1Ref.current,
-          span2Ref.current,
-          span3Ref.current,
-          span4Ref.current,
-        ],
-        {
-          opacity: 0,
-          y: 30,
-          rotateX: 15,
-          scale: 0.9,
-        }
-      );
-
-      const tl = gsap.timeline({
-        defaults: { ease: "power2.out" },
-        delay: 0.5,
-      });
-
-      tl.to(sectionRef.current, {
-        opacity: 1,
-        duration: 0.5,
-      })
-        .to(
-          h1Ref.current,
-          {
-            opacity: 1,
-            rotateX: 0,
-            z: 0,
-            x: 0,
-            scale: 1,
-            duration: 0.8,
-            ease: "back.out(1.2)",
-          },
-          "-=0.3"
-        )
-        .to(
-          [
-            span1Ref.current,
-            span2Ref.current,
-            span3Ref.current,
-            span4Ref.current,
-          ],
-          {
-            opacity: 1,
-            y: 0,
-            rotateX: 0,
-            scale: 1,
-            duration: 0.7,
-            stagger: 0.1,
-            ease: "back.out(1.5)",
-          },
-          "-=0.5"
-        )
-        .to(
-          paraRef.current,
-          {
-            opacity: 1,
-            y: 0,
-            z: 0,
-            rotateX: 0,
-            duration: 0.8,
-            ease: "back.out(1.2)",
-          },
-          "-=0.6"
-        )
-        .to(
-          buttonsRef.current,
-          {
-            opacity: 1,
-            y: 0,
-            z: 0,
-            duration: 0.8,
-            ease: "back.out(1.2)",
-          },
-          "-=0.6"
-        )
-        .to(
-          statsRef.current,
-          {
-            opacity: 1,
-            y: 0,
-            rotateX: 0,
-            duration: 0.8,
-            ease: "back.out(1.2)",
-          },
-          "-=0.6"
-        );
-
       if (glowRef.current) {
         gsap.fromTo(
           glowRef.current,
@@ -321,67 +214,10 @@ export default function Hero() {
     return () => ctx.revert();
   }, [isMobile, prefersReducedMotion]);
 
-  useEffect(() => {
-    if (isMobile || prefersReducedMotion) {
-      gsap.set(
-        [
-          sectionRef.current,
-          h1Ref.current,
-          paraRef.current,
-          buttonsRef.current,
-          statsRef.current,
-        ],
-        {
-          clearProps: "all",
-        }
-      );
-
-      const tl = gsap.timeline({ delay: 0.5 });
-      tl.fromTo(
-        sectionRef.current,
-        { opacity: 0 },
-        { opacity: 1, duration: 0.5 }
-      ).fromTo(
-        [h1Ref.current, paraRef.current, statsRef.current],
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.8, stagger: 0.15, ease: "power2.out" },
-        "-=0.3"
-      );
-
-      if (orbRef.current) {
-        gsap.fromTo(
-          orbRef.current,
-          { opacity: 0, scale: 0.8 },
-          { opacity: 1, scale: 1, duration: 1, delay: 0.5 }
-        );
-      }
-
-      if (glowRef.current) {
-        gsap.fromTo(
-          glowRef.current,
-          { opacity: 0.4 },
-          {
-            opacity: 0.7,
-            duration: 1.5,
-            delay: 0.5,
-            yoyo: true,
-            repeat: -1,
-            ease: "sine.inOut",
-          }
-        );
-      }
-
-      return () => {
-        tl.kill();
-      };
-    }
-  }, [isMobile, prefersReducedMotion]);
-
   return (
     <section
       ref={sectionRef}
       className="relative flex items-center pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 md:pb-6 perspective-1000"
-      style={{ opacity: 0 }}
     >
       <div
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full grid lg:grid-cols-[80%_20%] gap-8 items-center"

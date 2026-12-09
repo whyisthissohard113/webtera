@@ -34,7 +34,9 @@ export default function MouseSpotlight() {
     };
 
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    rafId.current = requestAnimationFrame(updateBackground);
+    // Intentionally do not start the rAF loop until the first mousemove.
+    // Until the pointer moves there is nothing meaningful to render, so an
+    // idle loop would only burn main-thread time during startup.
 
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);

@@ -1,3 +1,7 @@
+import {
+  DeferredBackgroundEffects,
+  DeferredFloatingElements,
+} from "@/components/DeferredEffects";
 import DevToPosts from "@/components/DevToPosts";
 import { getDevToCover } from "@/lib/devToCover";
 import dynamic from "next/dynamic";
@@ -83,26 +87,7 @@ const Contact = dynamic(() => import("@/components/Contact"), {
   loading: () => null,
 });
 
-const FloatingElements = dynamic(
-  () => import("@/components/FloatingElements"),
-  {
-    loading: () => null,
-  }
-);
-
 const Footer = dynamic(() => import("@/components/Footer"), {
-  loading: () => null,
-});
-
-const MouseParticles = dynamic(() => import("@/components/MouseParticles"), {
-  loading: () => null,
-});
-
-const MouseSpotlight = dynamic(() => import("@/components/MouseSpotlight"), {
-  loading: () => null,
-});
-
-const NoiseOverlay = dynamic(() => import("@/components/NoiseOverlay"), {
   loading: () => null,
 });
 
@@ -122,13 +107,11 @@ export default async function Home() {
   const posts = await getDevToPosts();
   return (
     <>
-      <NoiseOverlay />
-      <MouseParticles />
-      <MouseSpotlight />
+      <DeferredBackgroundEffects />
       <Navbar />
 
       <main className="text-foreground selection:bg-primary/30 relative">
-        <FloatingElements />
+        <DeferredFloatingElements />
         <Hero />
         <About />
         <Process />
