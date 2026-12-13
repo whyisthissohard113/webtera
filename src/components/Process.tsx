@@ -5,11 +5,16 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Code2, MessageSquare, PenTool, Rocket } from "lucide-react";
 import dynamic from "next/dynamic";
 import { MouseEvent, useEffect, useRef, useState } from "react";
+import { useNearViewport } from "@/hooks/useNearViewport";
 import FullScreenSection from "./FullScreenSection";
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Decorative animated background: no content/SEO value. `ssr: false` plus the
+// near-viewport gate below keeps its ~700 text nodes and infinite CSS animation
+// out of the hydration/startup window.
 const CodeRain = dynamic(() => import("./CodeRain"), {
+  ssr: false,
   loading: () => null,
 });
 
@@ -295,6 +300,8 @@ export default function Process() {
 
   const [isMobile, setIsMobile] = useState(false);
 
+  const codeRainActive = useNearViewport(sectionRef);
+
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
     checkMobile();
@@ -461,7 +468,16 @@ export default function Process() {
       id="process"
       className="py-16 sm:py-24 md:py-32 overflow-hidden relative z-20"
     >
-      <CodeRain />
+      {codeRainActive ? (
+        <CodeRain />
+      ) : (
+        // Same markup CodeRain renders before it has generated its columns, so
+        // the server HTML and initial paint are unchanged.
+        <div
+          className="absolute inset-0 bg-background -z-10"
+          aria-hidden="true"
+        />
+      )}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div ref={headerRef} className="mb-12 md:mb-16 lg:mb-20 text-center">
           <h2

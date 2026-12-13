@@ -73,9 +73,17 @@ export default function AnimatedOrb() {
 
   useEffect(() => {
     if (!orbRef.current) return;
+    if (typeof window === "undefined") return;
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const finePointer = window.matchMedia("(pointer: fine) and (hover: hover)").matches;
+
+    // Assigned inside gsap.context() but invoked only after ctx is assigned,
+    // avoiding a TDZ ReferenceError and allowing per-tween pause/resume.
+    let updatePlayback: () => void = () => {};
 
     const ctx = gsap.context(() => {
-      let rafId: number;
+      let rafId: number | null = null;
       let lastUpdate = 0;
       const throttleMs = 16;
 
@@ -168,59 +176,97 @@ export default function AnimatedOrb() {
         });
       };
 
-      window.addEventListener("mousemove", handleMouseMove, { passive: true });
-
-      if (coreGlowRef.current) {
-        gsap.to(coreGlowRef.current, {
-          scale: 0.8,
-          opacity: 0.2,
-          yoyo: true,
-          repeat: -1,
-          duration: 2,
-          ease: "sine.inOut",
-        });
-        gsap.to(coreGlowRef.current, {
-          scale: 1.2,
-          opacity: 0.5,
-          yoyo: true,
-          repeat: -1,
-          duration: 2,
-          ease: "sine.inOut",
-        });
+      // Decorative mouse parallax only for fine-pointer devices and when motion is allowed.
+      if (finePointer && !prefersReducedMotion) {
+        window.addEventListener("mousemove", handleMouseMove, { passive: true });
       }
 
-      if (ring1Ref.current) {
-        gsap.to(ring1Ref.current, {
-          rotateZ: -360,
-          duration: 30,
-          repeat: -1,
-          ease: "none",
-        });
+      // Infinite decorative animations: skip for reduced motion.
+      if (!prefersReducedMotion) {
+        if (coreGlowRef.current) {
+          gsap.to(coreGlowRef.current, {
+            scale: 0.8,
+            opacity: 0.2,
+            yoyo: true,
+            repeat: -1,
+            duration: 2,
+            ease: "sine.inOut",
+          });
+          gsap.to(coreGlowRef.current, {
+            scale: 1.2,
+            opacity: 0.5,
+            yoyo: true,
+            repeat: -1,
+            duration: 2,
+            ease: "sine.inOut",
+          });
+        }
+
+        if (ring1Ref.current) {
+          gsap.to(ring1Ref.current, {
+            rotateZ: -360,
+            duration: 30,
+            repeat: -1,
+            ease: "none",
+          });
+        }
+
+        if (ring2Ref.current) {
+          gsap.to(ring2Ref.current, {
+            rotateZ: 360,
+            duration: 15,
+            repeat: -1,
+            ease: "none",
+          });
+        }
+
+        if (orbitingContainerRef.current) {
+          gsap.to(orbitingContainerRef.current, {
+            rotate: 360,
+            duration: 20,
+            repeat: -1,
+            ease: "none",
+          });
+        }
       }
 
-      if (ring2Ref.current) {
-        gsap.to(ring2Ref.current, {
-          rotateZ: 360,
-          duration: 15,
-          repeat: -1,
-          ease: "none",
+      // gsap.Context has no pause/resume in GSAP 3; control tweens directly.
+      updatePlayback = () => {
+        if (prefersReducedMotion) return;
+        const hidden = document.visibilityState === "hidden";
+        const rect = containerRef.current?.getBoundingClientRect();
+        const inViewport =
+          !!rect &&
+          rect.bottom > 0 &&
+          rect.right > 0 &&
+          rect.top < window.innerHeight &&
+          rect.left < window.innerWidth;
+        const shouldRun = !hidden && inViewport;
+        ctx.getTweens().forEach((tween: gsap.core.Tween) => {
+          if (shouldRun) tween.resume();
+          else tween.pause();
         });
-      }
+      };
 
-      if (orbitingContainerRef.current) {
-        gsap.to(orbitingContainerRef.current, {
-          rotate: 360,
-          duration: 20,
-          repeat: -1,
-          ease: "none",
-        });
+      const handleVisibilityChange = () => updatePlayback();
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+
+      let observer: IntersectionObserver | null = null;
+      if (!prefersReducedMotion && "IntersectionObserver" in window && containerRef.current) {
+        observer = new IntersectionObserver(() => updatePlayback(), { threshold: 0 });
+        observer.observe(containerRef.current);
       }
 
       return () => {
         window.removeEventListener("mousemove", handleMouseMove);
+        document.removeEventListener("visibilitychange", handleVisibilityChange);
+        if (observer) observer.disconnect();
         if (rafId) cancelAnimationFrame(rafId);
       };
     }, containerRef);
+
+    // Apply initial visibility/offscreen state after ctx is assigned (not inside callback).
+    updatePlayback();
 
     return () => ctx.revert();
   }, []);

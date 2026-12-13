@@ -6,12 +6,19 @@ import { useEffect, useMemo, useRef, useState } from "react";
 export default function FloatingElements() {
   const [dimensions, setDimensions] = useState({ width: 1000, height: 1000 });
   const [mounted, setMounted] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const shapeRefs = useRef<(HTMLDivElement | null)[]>([]);
   const dotRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
     setMounted(true);
+    if (typeof window === "undefined") return;
+
+    const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateReduceMotion = () => setReduceMotion(reduceMotionQuery.matches);
+    updateReduceMotion();
+
     let rafId: number | null = null;
     
     const updateDimensions = () => {
@@ -25,9 +32,19 @@ export default function FloatingElements() {
     
     updateDimensions();
     window.addEventListener("resize", updateDimensions, { passive: true });
+    if (reduceMotionQuery.addEventListener) {
+      reduceMotionQuery.addEventListener("change", updateReduceMotion);
+    } else {
+      reduceMotionQuery.addListener(updateReduceMotion);
+    }
     
     return () => {
       window.removeEventListener("resize", updateDimensions);
+      if (reduceMotionQuery.removeEventListener) {
+        reduceMotionQuery.removeEventListener("change", updateReduceMotion);
+      } else {
+        reduceMotionQuery.removeListener(updateReduceMotion);
+      }
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
@@ -105,6 +122,30 @@ export default function FloatingElements() {
     )
       return;
 
+    // Reduced-motion: render static decorative elements (no infinite tweens/rAF-driven motion).
+    if (reduceMotion) {
+      shapes.forEach((shape, i) => {
+        const shapeEl = shapeRefs.current[i];
+        if (!shapeEl) return;
+        gsap.set(shapeEl, {
+          x: shape.initialX,
+          y: shape.initialY,
+          rotation: shape.initialRotate,
+          opacity: 0.1,
+        });
+      });
+      dots.forEach((dot, i) => {
+        const dotEl = dotRefs.current[i];
+        if (!dotEl) return;
+        gsap.set(dotEl, {
+          x: dot.initialX,
+          y: dot.initialY,
+          opacity: 0.3,
+        });
+      });
+      return;
+    }
+
     const ctx = gsap.context(() => {
       shapes.forEach((shape, i) => {
         const shapeEl = shapeRefs.current[i];
@@ -167,8 +208,47 @@ export default function FloatingElements() {
       });
     }, containerRef);
 
-    return () => ctx.revert();
-  }, [shapes, dots, mounted]);
+    const updatePlayback = () => {
+      const hidden = document.visibilityState === "hidden";
+      // Offscreen check: pause when the decorative container is out of view.
+      const rect = containerRef.current?.getBoundingClientRect();
+      const inViewport = !!rect && rect.bottom > 0 && rect.right > 0 && rect.top < window.innerHeight && rect.left < window.innerWidth;
+      const shouldRun = !hidden && inViewport;
+      // gsap.Context has no pause/resume in GSAP 3; control tweens directly.
+      ctx.getTweens().forEach((tween: gsap.core.Tween) => {
+        if (shouldRun) tween.resume();
+        else tween.pause();
+      });
+    };
+
+    const handleVisibilityChange = () => {
+      updatePlayback();
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    let observer: IntersectionObserver | null = null;
+    if ("IntersectionObserver" in window && containerRef.current) {
+      observer = new IntersectionObserver(
+        () => {
+          updatePlayback();
+        },
+        { threshold: 0 }
+      );
+      observer.observe(containerRef.current);
+    }
+
+    // Apply initial state (handles hidden tab / offscreen on mount).
+    updatePlayback();
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      if (observer) {
+        observer.disconnect();
+      }
+      ctx.revert();
+    };
+  }, [shapes, dots, mounted, reduceMotion]);
 
   if (!mounted) {
     return (

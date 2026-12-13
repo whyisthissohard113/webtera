@@ -85,6 +85,12 @@ export default function Contact() {
     if (!sectionRef.current) return;
 
     let scrollTrigger: ScrollTrigger | null = null;
+    let refreshRaf: number | null = null;
+    let resizeTimeout: number | null = null;
+    let handleResize: (() => void) | null = null;
+    let handleLoad: (() => void) | null = null;
+    let handleVisibilityChange: (() => void) | null = null;
+    let observer: IntersectionObserver | null = null;
 
     const ctx = gsap.context(() => {
       const lerp = (start: number, end: number, t: number) =>
@@ -171,8 +177,8 @@ export default function Contact() {
                 ? p <= 0.2
                   ? lerp(0, 1, p / 0.2)
                   : p >= 0.8
-                  ? lerp(1, 0.9, (p - 0.8) / 0.2)
-                  : 1
+                    ? lerp(1, 0.9, (p - 0.8) / 0.2)
+                    : 1
                 : opacity,
               translateZ: isMobile ? 0 : translateZ,
               transformPerspective: 1500,
@@ -252,174 +258,214 @@ export default function Contact() {
         },
       });
 
-      const refreshAfterLoad = () => {
-        const images = document.querySelectorAll("img");
-        let loadedCount = 0;
-        const totalImages = images.length;
-
-        if (totalImages === 0) {
-          setTimeout(() => {
-            ScrollTrigger.refresh();
-            if (scrollTrigger) {
-              scrollTrigger.refresh();
-              scrollTrigger.update();
-            }
-          }, 500);
-          return;
-        }
-
-        const checkAllLoaded = () => {
-          loadedCount++;
-          if (loadedCount === totalImages) {
-            setTimeout(() => {
-              ScrollTrigger.refresh();
-              if (scrollTrigger) {
-                scrollTrigger.refresh();
-                scrollTrigger.update();
-              }
-            }, 100);
-          }
-        };
-
-        images.forEach((img) => {
-          if ((img as HTMLImageElement).complete) {
-            checkAllLoaded();
-          } else {
-            img.addEventListener("load", checkAllLoaded, { once: true });
-            img.addEventListener("error", checkAllLoaded, { once: true });
-          }
+      // Coalesce refresh requests to avoid repeated expensive ScrollTrigger.refresh()
+      // work during mount/load/resize. A single refresh updates all triggers.
+      const scheduleRefresh = () => {
+        if (refreshRaf !== null) return;
+        refreshRaf = requestAnimationFrame(() => {
+          refreshRaf = null;
+          ScrollTrigger.refresh();
         });
       };
 
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          refreshAfterLoad();
-        });
-      });
+      // Initial refresh after layout settles.
+      scheduleRefresh();
 
-      if (dot1Ref.current) {
-        gsap.to(dot1Ref.current, {
-          scale: 1.5,
-          opacity: 0.6,
-          boxShadow: "0 0 10px rgba(34, 197, 94, 0.8)",
-          duration: 1,
-          yoyo: true,
-          repeat: -1,
-          ease: "sine.inOut",
-        });
+      const prefersReducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Decorative-only infinite tweens. Skip for reduced motion; pause when hidden/offscreen.
+      const decorativeTweens: gsap.core.Tween[] = [];
+      if (!prefersReducedMotion) {
+        if (dot1Ref.current) {
+          decorativeTweens.push(
+            gsap.to(dot1Ref.current, {
+              scale: 1.5,
+              opacity: 0.6,
+              boxShadow: "0 0 10px rgba(34, 197, 94, 0.8)",
+              duration: 1,
+              yoyo: true,
+              repeat: -1,
+              ease: "sine.inOut",
+            }),
+          );
+        }
+
+        if (dot2Ref.current) {
+          decorativeTweens.push(
+            gsap.to(dot2Ref.current, {
+              scale: 1.4,
+              boxShadow: "0 0 10px rgba(6, 182, 212, 0.8)",
+              duration: 1,
+              yoyo: true,
+              repeat: -1,
+              ease: "sine.inOut",
+            }),
+          );
+        }
+
+        if (formBg1Ref.current) {
+          decorativeTweens.push(
+            gsap.to(formBg1Ref.current, {
+              opacity: 0.8,
+              duration: 2,
+              yoyo: true,
+              repeat: -1,
+              ease: "sine.inOut",
+            }),
+          );
+        }
+
+        if (formBg2Ref.current) {
+          decorativeTweens.push(
+            gsap.to(formBg2Ref.current, {
+              keyframes: [
+                { x: 0, y: 0, scale: 1, duration: 0 },
+                { x: 50, y: 30, scale: 1.2, duration: 4 },
+                { x: 0, y: 0, scale: 1, duration: 4 },
+              ],
+              repeat: -1,
+              ease: "sine.inOut",
+            }),
+          );
+        }
+
+        if (formBg3Ref.current) {
+          decorativeTweens.push(
+            gsap.to(formBg3Ref.current, {
+              keyframes: [
+                { x: 0, y: 0, scale: 1, duration: 0 },
+                { x: -20, y: -10, scale: 1.05, duration: 5 },
+                { x: 0, y: 0, scale: 1, duration: 5 },
+              ],
+              repeat: -1,
+              ease: "sine.inOut",
+            }),
+          );
+        }
+
+        if (formBorderRef.current) {
+          decorativeTweens.push(
+            gsap.to(formBorderRef.current, {
+              keyframes: [
+                { backgroundPosition: "0% 0%", duration: 0 },
+                { backgroundPosition: "100% 100%", duration: 2.5 },
+                { backgroundPosition: "0% 0%", duration: 2.5 },
+              ],
+              repeat: -1,
+              ease: "none",
+            }),
+          );
+        }
+
+        if (glowSpanRef.current) {
+          decorativeTweens.push(
+            gsap.to(glowSpanRef.current, {
+              keyframes: [
+                { opacity: 0.5, scale: 1, duration: 0 },
+                { opacity: 1, scale: 1.2, duration: 1 },
+                { opacity: 0.5, scale: 1, duration: 1 },
+              ],
+              repeat: -1,
+              ease: "sine.inOut",
+            }),
+          );
+        }
       }
 
-      if (dot2Ref.current) {
-        gsap.to(dot2Ref.current, {
-          scale: 1.4,
-          boxShadow: "0 0 10px rgba(6, 182, 212, 0.8)",
-          duration: 1,
-          yoyo: true,
-          repeat: -1,
-          ease: "sine.inOut",
+      const updateDecorativePlayback = () => {
+        if (prefersReducedMotion || decorativeTweens.length === 0) return;
+        const hidden = document.visibilityState === "hidden";
+        const rect = sectionRef.current?.getBoundingClientRect();
+        const inViewport =
+          !!rect &&
+          rect.bottom > 0 &&
+          rect.right > 0 &&
+          rect.top < window.innerHeight &&
+          rect.left < window.innerWidth;
+        const shouldRun = !hidden && inViewport;
+        // Pause only decorative infinite tweens; leave ScrollTrigger-driven reveals/scrub active.
+        decorativeTweens.forEach((tween) => {
+          if (shouldRun) tween.resume();
+          else tween.pause();
         });
-      }
+      };
 
-      if (formBg1Ref.current) {
-        gsap.to(formBg1Ref.current, {
-          opacity: 0.8,
-          duration: 2,
-          yoyo: true,
-          repeat: -1,
-          ease: "sine.inOut",
-        });
-      }
+      handleVisibilityChange = () => {
+        updateDecorativePlayback();
+      };
+      document.addEventListener("visibilitychange", handleVisibilityChange);
 
-      if (formBg2Ref.current) {
-        gsap.to(formBg2Ref.current, {
-          keyframes: [
-            { x: 0, y: 0, scale: 1, duration: 0 },
-            { x: 50, y: 30, scale: 1.2, duration: 4 },
-            { x: 0, y: 0, scale: 1, duration: 4 },
-          ],
-          repeat: -1,
-          ease: "sine.inOut",
-        });
+      if (
+        !prefersReducedMotion &&
+        "IntersectionObserver" in window &&
+        sectionRef.current
+      ) {
+        observer = new IntersectionObserver(
+          () => {
+            updateDecorativePlayback();
+          },
+          { threshold: 0 },
+        );
+        observer.observe(sectionRef.current);
       }
+      updateDecorativePlayback();
 
-      if (formBg3Ref.current) {
-        gsap.to(formBg3Ref.current, {
-          keyframes: [
-            { x: 0, y: 0, scale: 1, duration: 0 },
-            { x: -20, y: -10, scale: 1.05, duration: 5 },
-            { x: 0, y: 0, scale: 1, duration: 5 },
-          ],
-          repeat: -1,
-          ease: "sine.inOut",
-        });
-      }
+      handleResize = () => {
+        // Debounce resize-driven refreshes. ScrollTrigger also handles resize
+        // internally; this only coalesces an explicit final layout refresh.
+        if (resizeTimeout !== null) {
+          window.clearTimeout(resizeTimeout);
+        }
+        resizeTimeout = window.setTimeout(() => {
+          resizeTimeout = null;
+          scheduleRefresh();
+        }, 150);
+      };
 
-      if (formBorderRef.current) {
-        gsap.to(formBorderRef.current, {
-          keyframes: [
-            { backgroundPosition: "0% 0%", duration: 0 },
-            { backgroundPosition: "100% 100%", duration: 2.5 },
-            { backgroundPosition: "0% 0%", duration: 2.5 },
-          ],
-          repeat: -1,
-          ease: "none",
-        });
-      }
+      handleLoad = () => {
+        // Final refresh after assets/fonts settle.
+        scheduleRefresh();
+      };
 
-      if (glowSpanRef.current) {
-        gsap.to(glowSpanRef.current, {
-          keyframes: [
-            { opacity: 0.5, scale: 1, duration: 0 },
-            { opacity: 1, scale: 1.2, duration: 1 },
-            { opacity: 0.5, scale: 1, duration: 1 },
-          ],
-          repeat: -1,
-          ease: "sine.inOut",
-        });
+      window.addEventListener("resize", handleResize, { passive: true });
+
+      if (document.readyState === "complete") {
+        handleLoad();
+      } else {
+        window.addEventListener("load", handleLoad, { once: true });
       }
     }, sectionRef);
 
-    const refreshScrollTrigger = () => {
-      ScrollTrigger.refresh();
-    };
-
-    requestAnimationFrame(() => {
-      refreshScrollTrigger();
-    });
-
-    const handleResize = () => {
-      requestAnimationFrame(() => {
-        refreshScrollTrigger();
-        if (scrollTrigger) {
-          scrollTrigger.refresh();
-          scrollTrigger.update();
-        }
-      });
-    };
-
-    const handleLoad = () => {
-      requestAnimationFrame(() => {
-        ScrollTrigger.refresh();
-        if (scrollTrigger) {
-          scrollTrigger.refresh();
-          scrollTrigger.update();
-        }
-      });
-    };
-
-    window.addEventListener("resize", handleResize, { passive: true });
-
-    if (document.readyState === "complete") {
-      setTimeout(handleLoad, 300);
-    } else {
-      window.addEventListener("load", handleLoad, { once: true });
-    }
-
     return () => {
-      window.removeEventListener("resize", handleResize);
-      window.removeEventListener("load", handleLoad);
+      if (handleResize) {
+        window.removeEventListener("resize", handleResize);
+      }
+      if (handleLoad) {
+        window.removeEventListener("load", handleLoad);
+      }
+      if (handleVisibilityChange) {
+        document.removeEventListener(
+          "visibilitychange",
+          handleVisibilityChange,
+        );
+      }
+      if (observer) {
+        observer.disconnect();
+        observer = null;
+      }
+      if (resizeTimeout !== null) {
+        window.clearTimeout(resizeTimeout);
+        resizeTimeout = null;
+      }
+      if (refreshRaf !== null) {
+        cancelAnimationFrame(refreshRaf);
+        refreshRaf = null;
+      }
       if (scrollTrigger) {
         scrollTrigger.kill();
+        scrollTrigger = null;
       }
       ctx.revert();
     };
@@ -434,7 +480,7 @@ export default function Contact() {
       gsap.fromTo(
         successDivRef.current,
         { opacity: 0, scale: 0.9 },
-        { opacity: 1, scale: 1, duration: 0.5 }
+        { opacity: 1, scale: 1, duration: 0.5 },
       );
 
       gsap.fromTo(
@@ -444,7 +490,7 @@ export default function Contact() {
           scale: 1,
           duration: 0.6,
           ease: "back.out(1.7)",
-        }
+        },
       );
     }
   }, [status]);
@@ -456,7 +502,9 @@ export default function Contact() {
       setStatus("success");
       reset();
     } catch (error) {
-      const responseStatus = axios.isAxiosError(error) ? error.response?.status : undefined;
+      const responseStatus = axios.isAxiosError(error)
+        ? error.response?.status
+        : undefined;
       if (responseStatus === 400 || responseStatus === 413) {
         setErrorMessage("Check your contact details and try again.");
       } else {
@@ -522,10 +570,9 @@ export default function Contact() {
               }}
               className="text-center text-base sm:text-lg md:text-xl lg:text-2xl text-gray-400 max-w-2xl mx-auto mb-8 md:mb-12 leading-relaxed px-6 sm:px-4"
             >
-              Ready to elevate your digital ecosystem?
-              We are ready to build, scale, and innovate.
-
-              Let’s engineer something exceptional together.
+              Ready to elevate your digital ecosystem? We are ready to build,
+              scale, and innovate. Let’s engineer something exceptional
+              together.
             </p>
 
             <div
@@ -547,12 +594,11 @@ export default function Contact() {
                   className="w-2 h-2 bg-green-500 rounded-full"
                 />
                 <a
-                    href="tel:+27872553520"
-                    className="text-sm md:text-base font-medium"
+                  href="tel:+27602978835"
+                  className="text-sm md:text-base font-medium"
                 >
                   Click to call now
                 </a>
-
               </div>
               <div
                 ref={badge2Ref}
@@ -651,7 +697,8 @@ export default function Contact() {
                       maxLength={contactLimits.name}
                       {...register("name", {
                         required: "Name is required",
-                        validate: (name) => Boolean(name.trim()) || "Name is required",
+                        validate: (name) =>
+                          Boolean(name.trim()) || "Name is required",
                       })}
                       className="w-full bg-black/30 border border-white/10 rounded-xl px-5 py-4 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/50 transition-all duration-300 text-white placeholder-gray-500 hover:border-white/20"
                       placeholder="John Doe"
@@ -681,7 +728,8 @@ export default function Contact() {
                           message: "Invalid email address",
                         },
                         validate: (email) =>
-                          email.split("@")[0].length <= 64 || "Invalid email address",
+                          email.split("@")[0].length <= 64 ||
+                          "Invalid email address",
                       })}
                       className="w-full bg-black/30 border border-white/10 rounded-xl px-5 py-4 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/50 transition-all duration-300 text-white placeholder-gray-500 hover:border-white/20"
                       placeholder="john@example.com"
@@ -706,7 +754,8 @@ export default function Contact() {
                       maxLength={contactLimits.message}
                       {...register("message", {
                         required: "Message is required",
-                        validate: (message) => Boolean(message.trim()) || "Message is required",
+                        validate: (message) =>
+                          Boolean(message.trim()) || "Message is required",
                       })}
                       className="w-full bg-black/30 border border-white/10 rounded-xl px-5 py-4 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/50 transition-all duration-300 resize-none text-white placeholder-gray-500 hover:border-white/20"
                       placeholder="Tell us about your project..."

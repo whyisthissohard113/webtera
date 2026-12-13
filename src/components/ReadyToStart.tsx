@@ -1,5 +1,6 @@
 "use client";
 
+import { useNearViewport } from "@/hooks/useNearViewport";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState } from "react";
@@ -63,6 +64,11 @@ export default function ReadyToStart() {
     y: 0,
   });
 
+  // This section sits several screens below the hero. Its particle systems and
+  // infinite ambient tweens are decorative only, so they are created once the
+  // section approaches the viewport instead of during hydration.
+  const decorativeActive = useNearViewport(sectionRef);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -75,7 +81,7 @@ export default function ReadyToStart() {
   }, []);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !decorativeActive) return;
 
     const newParticles = Array.from({ length: 15 }).map((_, i) => {
       const waypoints = 6;
@@ -137,7 +143,7 @@ export default function ReadyToStart() {
     setTimeout(() => {
       setSmallParticles(newSmallParticles);
     }, 0);
-  }, []);
+  }, [decorativeActive]);
 
   useEffect(() => {
     if (!sectionRef.current || !containerRef.current) return;
@@ -224,7 +230,7 @@ export default function ReadyToStart() {
   }, [isMobile]);
 
   useEffect(() => {
-    if (!orb1Ref.current || !orb2Ref.current) return;
+    if (!decorativeActive || !orb1Ref.current || !orb2Ref.current) return;
 
     const ctx = gsap.context(
       () => {
@@ -255,7 +261,7 @@ export default function ReadyToStart() {
     );
 
     return () => ctx.revert();
-  }, []);
+  }, [decorativeActive]);
 
   useEffect(() => {
     if (particles.length === 0) return;
@@ -363,7 +369,13 @@ export default function ReadyToStart() {
   }, [smallParticles]);
 
   useEffect(() => {
-    if (!word1Ref.current || !word2Ref.current || !word3Ref.current || isMobile)
+    if (
+      !decorativeActive ||
+      !word1Ref.current ||
+      !word2Ref.current ||
+      !word3Ref.current ||
+      isMobile
+    )
       return;
 
     const ctx = gsap.context(() => {
@@ -441,7 +453,7 @@ export default function ReadyToStart() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [isMobile]);
+  }, [isMobile, decorativeActive]);
 
   return (
     <FullScreenSection
