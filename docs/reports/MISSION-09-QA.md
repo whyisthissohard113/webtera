@@ -19,10 +19,10 @@ Delegation result:
   It produced no files.
 - QA was therefore executed directly by the orchestrator with the evidence below. No
   result in this report is copied from the failed worker.
-- A read-only measurement audit was delegated to `01-website-auditor` for the stored
-  Lighthouse JSON artifacts; the worker had not returned a handover at closeout, so no
-  audit conclusion is claimed. The raw figures used here were extracted directly by the
-  orchestrator and are tabulated in `docs/reports/MISSION-09-ANIMATION-MAINTHREAD.md`.
+- A read-only measurement audit by `01-website-auditor`
+  (`ses_d91b2ba92ffejPhxwJ0patOGXc`) independently reproduced the stored per-run values and
+  medians, confirmed the desktop-3 outlier and added the source-level findings in section 9.
+  The worker changed no files and re-ran no Lighthouse.
 
 ## 2. Build, types and lint
 
@@ -176,11 +176,14 @@ Lighthouse uses simulated throttling, n=3, loopback, headless.
 
 | # | Severity | Finding | Status |
 | --- | --- | --- | --- |
-| 1 | Medium | 20 non-composited infinite CSS animations (17 `.gradient-animated*` targets, `background-position-x`) still run under `prefers-reduced-motion: reduce`; no CSS reduced-motion override exists | open, pre-existing; recommended next mission |
-| 2 | Low | `Navbar` mobile toggle has `aria-label` but no `aria-expanded`/`aria-controls`; Lighthouse axe score does not flag it | open, pre-existing |
-| 3 | Low | `SkillsShowcase` tilt loop does not test `prefers-reduced-motion` and sets `rafId = null` after scheduling the next frame, so the effect cleanup can miss one pending frame (it self-terminates) | open, pre-existing; 09D correctly deferred larger changes here |
-| 4 | Informational | No CSP header from `next start` | open, deployment/Vercel concern |
-| 5 | Informational | Lighthouse desktop variance (73-80 Perf) means small desktop deltas are not conclusive | measurement caveat |
+| 1 | Medium | 17 mobile / 20 desktop non-composited animations (17/18 from `.gradient-animated*` `background-position-x`, 2 desktop `border-*-color` transitions) still run under `prefers-reduced-motion: reduce`; no CSS reduced-motion override exists | open, pre-existing; recommended next mission |
+| 2 | Medium | Decorative blurred overlays duplicate six headings for assistive technology and the About overlay says "developer" where the visible word is "project"; none has `aria-hidden` | open, pre-existing; add `aria-hidden` and fix the text in the next slice |
+| 3 | Low | `transition-all` on the navbar and About radio dot animates `border-*-color` (2 non-composited desktop animations) | open, pre-existing |
+| 4 | Low | `Navbar` mobile toggle has `aria-label` but no `aria-expanded`/`aria-controls`; Lighthouse axe score does not flag it | open, pre-existing |
+| 5 | Low | `SkillsShowcase` tilt loop does not test `prefers-reduced-motion` and sets `rafId = null` after scheduling the next frame, so the effect cleanup can miss one pending frame (it self-terminates) | open, pre-existing; 09D correctly deferred larger changes here |
+| 6 | Low | Dead `preconnect` hints to `fonts.googleapis.com`/`fonts.gstatic.com` while fonts are self-hosted via `next/font` | open, pre-existing |
+| 7 | Informational | No CSP header from `next start` | open, deployment/Vercel concern |
+| 8 | Informational | Desktop variance (73-80 Perf) and mobile `benchmarkIndex` 755-1,479 with a slower-CPU warning mean small deltas are not conclusive | measurement caveat |
 
 ## 10. Verdict
 

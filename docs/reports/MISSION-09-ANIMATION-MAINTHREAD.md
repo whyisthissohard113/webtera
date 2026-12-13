@@ -3,7 +3,7 @@
 Date: 2026-12-13
 Branch: `optimization/webtera-performance`
 Base commit: `9299bed` (Mission 08 closeout)
-Status: implemented and QA-verified locally; **not committed, pushed, merged or deployed by this report's author at the time of writing** (closeout commit follows this report; see section 12)
+Status: implemented and QA-verified locally; committed to `optimization/webtera-performance` as `6c8b953` plus a follow-up evidence commit; **not merged or deployed**
 
 ## 1. Objective and scope
 
@@ -187,21 +187,47 @@ captured.
 
 ### Measurement audit
 
-An independent read-only review was delegated to `01-website-auditor` against the stored
-artifacts. At closeout the worker had not returned a handover, so the audit is recorded as
-unconfirmed and every figure above is the orchestrator's direct extraction from the JSON
-artifacts (`long-tasks`, `bootup-time`, `mainthread-work-breakdown`, category scores).
+Independently reviewed read-only by `01-website-auditor`
+(`ses_d91b2ba92ffejPhxwJ0patOGXc`) against the same eight JSON artifacts. The worker
+modified nothing, re-ran no Lighthouse and reported these confirmations and additions:
+
+- Per-run values, medians and spread match the table above (it computed bootup median
+  4,108.5 ms by averaging the two middle values; this report rounds to 4,109 ms).
+- `desktop-3` is an outlier caused by one 555 ms "Unattributable" long task; Script
+  Evaluation stayed flat while "Other" rose to 1,124 ms, so the extra cost is
+  browser-internal, not app JS.
+- All three mobile runs carried Lighthouse's "tested device appears to have a slower CPU"
+  warning and `benchmarkIndex` ranged 755-1,479 across the session. Absolute values are
+  not transferable; paired/interleaved runs are needed for causal claims.
+- Non-composited animations: 17 mobile / 20 desktop; 17 mobile and 18 desktop flags are
+  the `.gradient-animated*` gradient loop. The other two desktop flags are `border-*-color`
+  transitions from `transition-all` on the navbar and the About radio dot - **not** GSAP
+  and **not** `CodeRain` (whose transform/opacity animation is composited).
+- `animate-code-rain` is not flagged in any run, and no flagged animation is a GSAP
+  transform, so 09B/09C did not leave a mis-composited GSAP loop.
+- Decorative blur overlays expose a duplicate copy of six headings to assistive
+  technology; the About overlay even reads "developer" where the visible word is
+  "project". Lighthouse a11y stays 100 and cannot see this.
+- `lighthouse-report.html` in the repo root is a rendered PageSpeed Insights snapshot
+  (production desktop, 7 Dec 2026, Perf 92/TBT 100) without embedded JSON. It is preserved
+  untouched but is not machine-comparable with these loopback runs.
+- LCP element is the hero paragraph in both profiles, LCP equals FCP, and element render
+  delay is 1,277.6 ms mobile / 1,619.4 ms desktop. Third-party runtime domains: 0.
+
 Artifacts and SHA-256 hashes are recorded in section 11 so the numbers can be re-derived.
 
 ## 9. Residual findings
 
 | # | Severity | Finding | Disposition |
 | --- | --- | --- | --- |
-| 1 | Medium | 20 infinite CSS animations run on the home page, 17 of them `.gradient-animated*` animating `background-position` (non-composited). They still run under `prefers-reduced-motion: reduce`; `globals.css` has no reduced-motion override. CDP: 20 running animations in both preference states. | Open. Not a Mission 09 regression, but the animation workstream should not be called complete until it is fixed or accepted. |
-| 2 | Low | `Navbar` mobile toggle has `aria-label` but no `aria-expanded`/`aria-controls`. | Open, pre-existing. |
-| 3 | Low | `SkillsShowcase` tilt loop ignores `prefers-reduced-motion` and nulls `rafId` after scheduling a frame, so cleanup can miss one pending frame (it self-terminates). | Open, pre-existing; deliberately not expanded in 09D. |
-| 4 | Info | No CSP header from `next start`. | Open, deployment/Vercel scope. |
-| 5 | Info | Lighthouse desktop variance (73-80 Perf, 383-623 ms TBT). | Reported, not hidden. |
+| 1 | Medium | 17 mobile / 20 desktop non-composited animations; 17 mobile and 18 desktop are the infinite `.gradient-animated*` `background-position` loop (the other 2 desktop flags are `border-*-color` transitions). The loop still runs under `prefers-reduced-motion: reduce`; `globals.css` has no override. CDP at 390 px found 20 running animations (17 gradient targets) in both preference states. | Open. Not a Mission 09 regression, but the animation workstream should not be called complete until it is fixed or accepted. |
+| 2 | Medium | Decorative blurred gradient overlays duplicate six headings in the accessibility tree (ReadyToStart "CODE."/"CONQUER.", Process "Real results.", About "project"/"story.", DevToPostsHeader "My Posts"); the About overlay reads "developer" where the visible word is "project". None of the overlays has `aria-hidden`. Lighthouse a11y stays 100 because axe cannot detect it. | Open, pre-existing. Add `aria-hidden="true"` and correct the About overlay in the next small slice. |
+| 3 | Low | `transition-all` on the navbar (`Navbar.tsx:153`) and the About radio dot (`About.tsx:230`) animates `border-*-color` and appears as 2 non-composited desktop animations. | Open, pre-existing; narrow to `transform`/`opacity`/`background-color`. |
+| 4 | Low | `Navbar` mobile toggle has `aria-label` but no `aria-expanded`/`aria-controls`. | Open, pre-existing. |
+| 5 | Low | `SkillsShowcase` tilt loop ignores `prefers-reduced-motion` and nulls `rafId` after scheduling a frame, so cleanup can miss one pending frame (it self-terminates). | Open, pre-existing; deliberately not expanded in 09D. |
+| 6 | Low | `ResourceHints.tsx` preconnects to `fonts.googleapis.com` and `fonts.gstatic.com`, but fonts are self-hosted via `next/font`; the hints are dead. | Open, pre-existing. |
+| 7 | Info | No CSP header from `next start`. | Open, deployment/Vercel scope. |
+| 8 | Info | Lighthouse desktop variance (73-80 Perf, 383-623 ms TBT) and mobile `benchmarkIndex` range 755-1,479 with a "slower CPU" warning. | Reported, not hidden; use paired runs. |
 
 ## 10. Blockers and limits
 
@@ -267,7 +293,8 @@ Commit and push of this branch are authorised at closeout by the standing owner 
 for `optimization/webtera-performance`. Merge to the default branch, production push and
 deploy remain unauthorised.
 
-Next action: obtain the 09E dependency decision; schedule the reduced-motion CSS
-animation fix (residual finding 1); then profile the root runtime chunk and GSAP core
-bootup cost with a main-thread trace, since decoration is no longer the dominant mobile
-cost.
+Next action: obtain the 09E dependency decision; then take the cheap animation
+slice (reduced-motion CSS override, `aria-hidden` on the six decorative overlays and the
+About overlay text fix, narrow the two `transition-all` border transitions); then profile
+the root runtime chunk and GSAP core bootup cost with a main-thread trace, since decoration
+is no longer the dominant mobile cost.
