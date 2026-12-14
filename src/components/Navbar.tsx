@@ -150,7 +150,7 @@ export default function Navbar() {
           transform: `translateY(-150px)`,
         }}
         ref={navRef}
-        className={`fixed top-0 left-0 right-0 z-[9999] transition-all duration-500 ${
+        className={`fixed top-0 left-0 right-0 z-[9999] transition-[height,background-color,box-shadow,backdrop-filter] duration-500 ${
           isScrolled
             ? "bg-black/30 backdrop-blur-md h-20 sm:h-16 shadow-lg"
             : "bg-black/0 backdrop-blur-sm h-20 sm:h-24"
@@ -183,7 +183,7 @@ export default function Navbar() {
                 }`}
               >
                 {item.name}
-                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary group-hover:w-full transition-[width] duration-300" />
               </Link>
             ))}
 
@@ -201,6 +201,8 @@ export default function Navbar() {
               className="text-white relative z-50 p-2 cursor-pointer focus:outline-none"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle mobile menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-menu"
             >
               <div className="w-6 h-6 flex flex-col justify-center items-center gap-1.5">
                 <span
@@ -223,9 +225,11 @@ export default function Navbar() {
 
       {/* Mobile Fullscreen Menu Overlay */}
       <div
+        id="mobile-menu"
         ref={mobileMenuRef}
         className="fixed inset-0 z-40 bg-[#0D1117]/95 backdrop-blur-xl flex items-center justify-center"
         style={{ display: mobileMenuOpen ? "flex" : "none" }}
+        aria-hidden={!mobileMenuOpen}
       >
         <div
           ref={mobileMenuContentRef}
@@ -240,7 +244,7 @@ export default function Navbar() {
             >
               <Link
                 href={item.href}
-                className="text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 hover:to-primary transition-all cursor-pointer tracking-tight"
+                className="text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 hover:to-primary transition-colors cursor-pointer tracking-tight"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 {item.name}

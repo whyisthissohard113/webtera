@@ -205,3 +205,12 @@ html.lenis body {
   background-size: 300% auto;
   animation: gradient 8s linear infinite;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .gradient-animated,
+  .gradient-animated-text,
+  .gradient-animated-glow,
+  .animate-code-rain {
+    animation: none;
+  }
+}

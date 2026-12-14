@@ -227,7 +227,7 @@ function ExperienceCard({
       <div className="hidden sm:flex flex-col items-center relative">
         <div
           ref={dotRef}
-          className="w-4 h-4 rounded-full border-2 border-white/20 bg-[#0D1117] group-hover:border-primary transition-all duration-500 z-10 relative"
+          className="w-4 h-4 rounded-full border-2 border-white/20 bg-[#0D1117] group-hover:border-primary transition-colors duration-500 z-10 relative"
         >
           <div className="absolute inset-0 rounded-full bg-primary/50 blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         </div>
@@ -543,9 +543,10 @@ export default function About() {
                   <span className="gradient-animated-text">project</span>
                   <span
                     ref={glow1Ref}
+                    aria-hidden="true"
                     className="absolute inset-0 gradient-animated-text blur-xl opacity-60"
                   >
-                    developer
+                    project
                   </span>
                 </span>{" "}
                 begins with an even better{" "}
@@ -553,6 +554,7 @@ export default function About() {
                   <span className="gradient-animated-text">story.</span>
                   <span
                     ref={glow2Ref}
+                    aria-hidden="true"
                     className="absolute inset-0 gradient-animated-text blur-xl opacity-60"
                   >
                     story.

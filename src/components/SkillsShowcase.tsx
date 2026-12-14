@@ -194,9 +194,11 @@ function SkillCard({ skill, index, isMobile }: SkillCardProps) {
       let targetRotateX = 0;
       let targetRotateY = 0;
       let rafId: number | null = null;
+      let reduceMotion = false;
+      let mediaQuery: MediaQueryList | null = null;
 
       const updateMouseRotation = () => {
-        if (contentRef.current && !isMobile) {
+        if (contentRef.current && !isMobile && !reduceMotion) {
           contentRotateX.current = lerp(
             contentRotateX.current,
             targetRotateX,
@@ -215,8 +217,9 @@ function SkillCard({ skill, index, isMobile }: SkillCardProps) {
         }
 
         if (
-          Math.abs(contentRotateX.current - targetRotateX) > 0.01 ||
-          Math.abs(contentRotateY.current - targetRotateY) > 0.01
+          !reduceMotion &&
+          (Math.abs(contentRotateX.current - targetRotateX) > 0.01 ||
+            Math.abs(contentRotateY.current - targetRotateY) > 0.01)
         ) {
           rafId = requestAnimationFrame(updateMouseRotation);
         } else {
@@ -225,11 +228,12 @@ function SkillCard({ skill, index, isMobile }: SkillCardProps) {
       };
 
       const handleMouseMove = (e: MouseEvent) => {
-        if (!cardRef.current || isMobile) return;
+        if (!cardRef.current || isMobile || reduceMotion) return;
 
-        if (!rafId) {
+        if (rafId === null) {
           rafId = requestAnimationFrame(() => {
-            if (!cardRef.current) return;
+            rafId = null;
+            if (!cardRef.current || isMobile || reduceMotion) return;
 
             const rect = cardRef.current.getBoundingClientRect();
             const centerX = rect.left + rect.width / 2;
@@ -244,8 +248,23 @@ function SkillCard({ skill, index, isMobile }: SkillCardProps) {
             targetRotateY = mapRange(mousePos.current.x, -300, 300, -5, 5);
 
             updateMouseRotation();
-            rafId = null;
           });
+        }
+      };
+
+      const handleMotionPreferenceChange = (event: MediaQueryListEvent) => {
+        reduceMotion = event.matches;
+        if (reduceMotion) {
+          targetRotateX = 0;
+          targetRotateY = 0;
+          mousePos.current = { x: 0, y: 0 };
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          if (contentRef.current) {
+            gsap.set(contentRef.current, { rotateX: 0, rotateY: 0 });
+          }
         }
       };
 
@@ -371,7 +390,13 @@ function SkillCard({ skill, index, isMobile }: SkillCardProps) {
         },
       });
 
-      if (cardRef.current && !isMobile) {
+      if (typeof window !== "undefined") {
+        mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+        reduceMotion = mediaQuery.matches;
+        mediaQuery.addEventListener("change", handleMotionPreferenceChange);
+      }
+
+      if (cardRef.current && !isMobile && !reduceMotion) {
         cardRef.current.addEventListener("mousemove", handleMouseMove, {
           passive: true,
         });
@@ -381,8 +406,12 @@ function SkillCard({ skill, index, isMobile }: SkillCardProps) {
         if (cardRef.current) {
           cardRef.current.removeEventListener("mousemove", handleMouseMove);
         }
-        if (rafId) {
+        if (rafId !== null) {
           cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (mediaQuery) {
+          mediaQuery.removeEventListener("change", handleMotionPreferenceChange);
         }
       };
     }, cardRef);

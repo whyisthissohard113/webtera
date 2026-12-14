@@ -511,6 +511,7 @@ export default function Process() {
                 <span className="gradient-animated-text">Real results.</span>
                 <span
                   ref={glowRef}
+                  aria-hidden="true"
                   className="absolute inset-0 gradient-animated-text blur-xl opacity-60"
                 >
                   Real results.

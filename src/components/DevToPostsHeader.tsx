@@ -87,6 +87,7 @@ export default function DevToPostsHeader() {
             <span className="gradient-animated-text">My Posts</span>
             <span
               ref={glowRef}
+              aria-hidden="true"
               className="absolute inset-0 gradient-animated-text blur-xl opacity-60"
             >
               My Posts

@@ -379,47 +379,6 @@ export default function ReadyToStart() {
       return;
 
     const ctx = gsap.context(() => {
-      const word1AnimObj = { rotateX: 0, rotateY: 0, translateZ: 0 };
-      const word2AnimObj = { rotateX: 0, rotateY: 0, translateZ: 0 };
-      const word3AnimObj = { rotateX: 0, rotateY: 0, translateZ: 0 };
-
-      gsap.to(word1AnimObj, {
-        keyframes: [
-          { rotateX: 0, rotateY: 0, translateZ: 0 },
-          { rotateX: 5, rotateY: -4, translateZ: 25 },
-          { rotateX: -5, rotateY: 4, translateZ: -25 },
-          { rotateX: 0, rotateY: 0, translateZ: 0 },
-        ],
-        duration: 8,
-        repeat: -1,
-        ease: "sine.inOut",
-      });
-
-      gsap.to(word2AnimObj, {
-        keyframes: [
-          { rotateX: 0, rotateY: 0, translateZ: 0 },
-          { rotateX: -5, rotateY: 4, translateZ: -25 },
-          { rotateX: 5, rotateY: -4, translateZ: 25 },
-          { rotateX: 0, rotateY: 0, translateZ: 0 },
-        ],
-        duration: 10,
-        repeat: -1,
-        ease: "power2.inOut",
-        delay: 1.2,
-      });
-
-      gsap.to(word3AnimObj, {
-        keyframes: [
-          { rotateX: 0, rotateY: 0, translateZ: 0 },
-          { rotateX: 4, rotateY: -5, translateZ: 20 },
-          { rotateX: -4, rotateY: 5, translateZ: -20 },
-          { rotateX: 0, rotateY: 0, translateZ: 0 },
-        ],
-        duration: 12,
-        repeat: -1,
-        ease: "sine.inOut",
-        delay: 2,
-      });
 
       if (glow1Ref.current) {
         gsap.fromTo(
@@ -525,6 +484,7 @@ export default function ReadyToStart() {
                   </span>
                   <span
                     ref={glow1Ref}
+                    aria-hidden="true"
                     className="block absolute inset-0 gradient-animated-text blur-[20px] opacity-60 z-0"
                   >
                     CODE.
@@ -555,6 +515,7 @@ export default function ReadyToStart() {
                   </span>
                   <span
                     ref={glow3Ref}
+                    aria-hidden="true"
                     className="absolute inset-0 gradient-animated-text blur-[20px] opacity-60 z-0"
                   >
                     CONQUER.
