@@ -1,16 +1,8 @@
 export default function ResourceHints() {
   return (
     <>
-      <link
-        rel="preconnect"
-        href="https://fonts.googleapis.com"
-        crossOrigin="anonymous"
-      />
-      <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossOrigin="anonymous"
-      />
+      {/* Fonts are self-hosted by next/font, so the Google Fonts preconnects
+          that used to live here only opened unused connections. */}
       <link rel="dns-prefetch" href="https://dev.to" />
       <link rel="dns-prefetch" href="https://res.cloudinary.com" />
     </>

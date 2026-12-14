@@ -271,9 +271,11 @@ export default function PostCard({ post, index, isMobile }: PostCardProps) {
                 fill
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 className="object-cover pointer-events-none"
-                loading={index < 2 ? "eager" : "lazy"}
+                // The posts section is the last content block before the
+                // footer, so every cover is below the fold. Loading the first
+                // two eagerly at high priority competed with the LCP text.
+                loading="lazy"
                 quality={75}
-                fetchPriority={index < 2 ? "high" : "auto"}
               />
             </div>
             <div className="absolute inset-0 bg-linear-to-t from-[#0D1117] to-transparent pointer-events-none" />

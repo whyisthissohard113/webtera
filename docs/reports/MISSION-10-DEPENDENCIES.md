@@ -246,6 +246,11 @@ uncompressed bytes (24 B transferred) of Tailwind utilities generated from class
 mission reports**. The dependency removal itself left every JS chunk byte-identical (the root
 chunk keeps the same content hash `06u3fo34cc4ga.js`).
 
+> Superseded by 10C: by the time the fix was applied the reports themselves had grown, and the same
+> mechanism measured **714 raw / 34 transferred bytes**. The mechanism and the fix are recorded in
+> `MISSION-10C-ASSETS.md`; the point of this note is that the number grows with documentation, which
+> is why the source scan was excluded rather than tolerated.
+
 Consequences:
 
 - 10A's benefit is supply-chain and install footprint (60 fewer packages, 2 advisories closed),

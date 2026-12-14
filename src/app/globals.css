@@ -1,5 +1,11 @@
 @import "tailwindcss"; /* Force Rebuild */
 
+/* Automatic content detection was scanning docs/ and turning class-like
+   tokens in mission reports into unused utilities (measured: 305 raw / 24
+   transferred bytes, and a CSS chunk hash that changed whenever a report
+   was edited). Only application source should generate utilities. */
+@source not "../../docs";
+
 :root {
   --background: #0d1117;
   --foreground: #f3f4f6;
