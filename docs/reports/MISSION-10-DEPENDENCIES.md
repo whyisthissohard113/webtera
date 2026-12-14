@@ -60,24 +60,28 @@ Comparing `git show HEAD:package-lock.json` with the working copy:
 
 ### yarn.lock
 
-Hand-edited because Yarn is not installed on this machine (`yarn --version` -> not recognised).
-The same 60-entry tree was removed and `source-map-js` was updated to 1.3.0 with the integrity
-hash taken from `package-lock.json`.
+No Yarn binary is installed on this machine (`yarn --version` -> not recognised), so the lockfile
+was derived from the `package-lock.json` delta: the same 60-entry tree removed and
+`source-map-js` set to 1.3.0 with the integrity hash from `package-lock.json`.
 
-One correction was required: Yarn v1 keys are the requester's dependency spec, not the override
-range, and `postcss`/`@tailwindcss/node` still declare `source-map-js@^1.2.1`. The entry was
-therefore written as:
+Two independent checks were run:
 
-```
-source-map-js@^1.2.1, source-map-js@^1.2.2:
-  version "1.3.0"
-```
+1. **Static consistency.** Parsing all 380 blocks / 502 keys and resolving every
+   `dependencies`/`optionalDependencies` spec reported only the expected optional
+   platform-binding gaps (`@next/swc-*`, `sharp`/`@img/*`, `lightningcss-*`,
+   `@tailwindcss/oxide-*`, `unrs-resolver` bindings). There are no duplicate keys, and no
+   `three`, `drei` or `fflate` keys remain.
+2. **Real Yarn v1 resolve.** A temporary copy of only `package.json` + `yarn.lock` (outside the
+   repository, no source and no reuse of the npm `node_modules`) was installed with
+   `npx --yes yarn@1.22.22 install --frozen-lockfile --ignore-scripts`: exit 0 in 347 s, no
+   "lockfile needs to be updated" error, and the temporary `yarn.lock` hash stayed byte-identical
+   to the committed file. The temporary `node_modules` was deleted afterwards.
 
-A static consistency check over all 380 blocks / 502 keys parsed the lockfile, resolved every
-`dependencies`/`optionalDependencies` spec and reported only the expected optional
-platform-binding gaps (`@next/swc-*`, `sharp`/`@img/*`, `lightningcss-*`, `@tailwindcss/oxide-*`,
-`unrs-resolver` bindings). There are no duplicate keys and no `three`, `drei` or `fflate` keys
-left. Yarn itself was not available to execute an install; that limitation is recorded below.
+Observation worth recording: npm 11.19 **rewrites `yarn.lock` itself** on `npm ci`. A manual
+attempt to add a `source-map-js@^1.2.1` key was deterministically reverted to npm's own form
+(`source-map-js@^1.2.2` -> 1.3.0) by the next `npm ci`. Because npm regenerates the file and
+Yarn's frozen install accepts that exact file unchanged, the npm-generated form is committed
+rather than a hand-forced variant npm would overwrite on the next install.
 
 ### fflate
 
@@ -251,9 +255,10 @@ Consequences:
 
 ## 10. Residual risks
 
-1. **Yarn was not executed.** `yarn.lock` was hand-edited and statically validated; no runner was
-   available to prove `yarn install --frozen-lockfile` passes. If CI uses Yarn, run that check
-   before merge.
+1. **Yarn was validated through `npx`, not a project toolchain.** `yarn@1.22.22` ran against a
+   temporary copy of the two files, so the repository still has no Yarn binary. Yarn v1
+   `--frozen-lockfile` passed; Yarn Berry (v2+) was not tested and would not read this v1
+   lockfile anyway. npm is the canonical manager here.
 2. **Seven dev-only advisories remain** in the eslint/build chain (table in section 5). Runtime
    audit is clean.
 3. **No human visual sign-off** was possible for the screenshots (section 7).
@@ -277,6 +282,7 @@ Artifacts are outside the repository, under `%TEMP%\opencode\`:
 | `mission10\after-desktop-3.json` | `1B146A1625A9070C` |
 | `mission09e\before-layout.json`, `before-*-full.png` | pre-change baseline |
 | `mission10\after-*-full.png`, `cmp-*.png` | post-change captures |
+| `mission10\yarn-check\` | temporary `package.json` + `yarn.lock` used for the frozen Yarn resolve |
 
 ## 12. Verdict and next action
 
