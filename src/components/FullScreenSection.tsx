@@ -36,11 +36,6 @@ const FullScreenSection = forwardRef<HTMLElement, FullScreenSectionProps>(
             const progress = self.progress;
 
             if (internalRef.current) {
-              const tiltX =
-                progress <= 0.5
-                  ? 5 - progress * 10
-                  : -5 + (progress - 0.5) * 10;
-
               let opacity = 1;
               if (!ignoreOpacity) {
                 if (progress <= 0.2) {
@@ -51,7 +46,6 @@ const FullScreenSection = forwardRef<HTMLElement, FullScreenSectionProps>(
               }
 
               gsap.set(internalRef.current, {
-                // rotateX: tiltX,
                 opacity: ignoreOpacity ? 1 : opacity,
                 transformPerspective: 1000,
               });

@@ -1,11 +1,11 @@
 ﻿# Webtera project status
 
-Updated 16 December 2026. Mission 12 owner decisions, implementation and verification are recorded on `optimization/webtera-performance`. Production release and privacy publication remain gated.
+Updated 16 December 2026. Mission 12G records the final release review on `optimization/webtera-performance`. The current recommendation is **NO-GO** pending owner verification and release approval.
 
 | Mission | Status | Evidence |
 |---|---|---|
 | 01 · Discovery and audit | Complete | [Audit report](../reports/MISSION-01-AUDIT.md) |
-| 02 · Baseline validation | Incomplete | [Baseline report](../reports/MISSION-02-BASELINE.md). Build and fresh browser measurements remain open. |
+| 02 · Baseline validation | Historical partial baseline, missing local evidence superseded | [Original baseline](../reports/MISSION-02-BASELINE.md) · [Independent validation](../reports/MISSION-10-ASSET-DEPENDENCY-OPTIMISATION.md). Historical gaps remain documented. |
 | 03 · Persistent project management | Complete | [Workflow setup report](../reports/MISSION-03-PROJECT-MANAGEMENT.md) |
 | 04 · Baseline completion and deployment security verification | Partial | [Build, security and Lighthouse report](../reports/MISSION-04-BASELINE-SECURITY.md) |
 | 05 · Image pipeline security and API hardening | Implemented locally | [Security patch report](../reports/MISSION-05-SECURITY-PATCH.md) |
@@ -16,6 +16,7 @@ Updated 16 December 2026. Mission 12 owner decisions, implementation and verific
 | 10 · Asset and dependency optimisation | Implemented, 10F conditional local validation complete | [Closeout](../reports/MISSION-10-ASSET-DEPENDENCY-OPTIMISATION.md) |
 | 11 · SEO, accessibility and layout stability | Implemented locally, QA/auditor pass-with-observations | [Closeout](../reports/MISSION-11-SEO-ACCESSIBILITY-LAYOUT.md) |
 | 12 · Canonical hostname, privacy review and dependencies | Implemented locally, pending release and legal review | [Closeout](../reports/MISSION-12-CLOSEOUT.md) · [Privacy review](../reports/MISSION-12-PRIVACY-LEGAL-REVIEW.md) |
+| 12G · Release QA and deployment readiness | Reviewed, production NO-GO | [Final readiness](../reports/MISSION-12G-FINAL-RELEASE-READINESS.md) |
 
 Mission 05 resolves Next.js 16.5.0 and Sharp 0.35.6, restricts the image optimiser and hardens contact and status locally. Normal npm clean install, production-mode build, TypeScript and ESLint passed. Forty mocked cases passed.
 
@@ -39,9 +40,9 @@ Mission 12 aligned metadata, structured data, robots and sitemap with `https://w
 - **Domain redirects.** The canonical origin is owner-approved and the branch is aligned. The two `.co.za` web hosts currently redirect to a suspension page. Alias routing and any permanent redirect require separate infrastructure approval. Preserve the business email.
 - **Owner dashboard and operator action.** Remove `NEXT_PUBLIC_IUBENDA_POLICY_ID`, `NEXT_PUBLIC_GA_MEASUREMENT_ID` and `STATUS_API_SECRET` from Vercel, review Analytics/Speed Insights collection, remove any `POST /api/status` firewall rule, and confirm no desktop tracker still runs on any workstation.
 - **Development dependency audit.** Eight transitive development findings were reported in Mission 12. The production audit returned zero advisories. See the [Mission 12 closeout](../reports/MISSION-12-CLOSEOUT.md) for details.
-- **Performance and layout.** The confirmed Mission 10/11A `section#process` insertion CLS is fixed locally (evidence-backed), but desktop decorative overflow (~64px in 11E sample) and one outlier Lighthouse desktop CLS run seen during 11D remain observation items for human/controlled recheck. Mobile main-thread/TBT remains high (11D/11E local medians show high variance; no perf-win claim). See the [Mission 11 closeout](../reports/MISSION-11-SEO-ACCESSIBILITY-LAYOUT.md).
-- **Interaction and accessibility.** Mission 11 added mobile-toggle focus-visible, Escape/focus restoration, both-direction reduced-motion handling for SkillsShowcase, and pulse/spin reduced-motion disabling; 11B/11E QA verified these flows with 0 console errors. Remaining: real-device/screen-reader/manual keyboard-only confirmation, human check of mocked 400/500 contact error-state rendering (11E heuristic inconclusive), and confirmation of Hero reveal contrast in real browser.
-- **Release security gate (WT-13).** Vercel runtime/installer evidence, dependency findings, contact rate limiting and a patched rollback target remain unverified. No deployment or merge.
+- **Performance and layout.** The Hero overflow and About startup shift reproduced in 12G were resolved at the four desktop widths sampled after the fix. The final six Lighthouse runs recorded zero CLS. Median performance was 68 mobile and 69 desktop, with mobile TBT at 3,549 ms. See the [12G release report](../reports/MISSION-12G-FINAL-RELEASE-READINESS.md).
+- **Interaction and accessibility.** Mission 12G addressed the footer's keyboard focus escape and obscured skill-card Tab stops and confirmed contact success/error states with mocks. Real-device, screen-reader and composite contrast checks remain open. See the [release QA evidence](../reports/MISSION-12G-FINAL-RELEASE-READINESS.md).
+- **Release security gate (WT-13).** The latest successful GitHub Production record points to `02002c2`, whose locks specify Next.js 16.1.6 and Sharp 0.34.5. The effective production runtime/installer, firewall limit, equivalent candidate preview and eligible patched rollback target require owner confirmation.
 - **Evidence limits.** Browser and Lighthouse evidence is local. Live production delivery, Vercel runtime and release remain unverified.
 
 See the [roadmap](ROADMAP.md) and [decision log](DECISIONS.md).

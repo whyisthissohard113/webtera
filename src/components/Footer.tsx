@@ -84,12 +84,6 @@ const openSourceLibraries = [
     url: "https://lenis.studiofreight.com",
     category: "Scroll",
   },
-  {
-    name: "React Turnstile",
-    description: "Cloudflare Turnstile for React",
-    url: "https://github.com/marsidev/react-turnstile",
-    category: "Security",
-  },
 ];
 
 export default function Footer({ hasPosts = true }: { hasPosts?: boolean }) {
@@ -97,13 +91,17 @@ export default function Footer({ hasPosts = true }: { hasPosts?: boolean }) {
   const [isPromptModalOpen, setIsPromptModalOpen] = useState(false);
   const { cycleTheme } = useBackground();
 
-  const modalOverlayRef = useRef<HTMLDivElement>(null);
+  const modalOverlayRef = useRef<HTMLDialogElement>(null);
   const modalContentRef = useRef<HTMLDivElement>(null);
-  const promptModalOverlayRef = useRef<HTMLDivElement>(null);
+  const promptModalOverlayRef = useRef<HTMLDialogElement>(null);
   const promptModalContentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isModalOpen && modalOverlayRef.current && modalContentRef.current) {
+      if (!modalOverlayRef.current.open) {
+        modalOverlayRef.current.showModal();
+        modalContentRef.current.querySelector<HTMLElement>("[data-dialog-close]")?.focus();
+      }
       gsap.fromTo(
         modalOverlayRef.current,
         { opacity: 0 },
@@ -123,6 +121,10 @@ export default function Footer({ hasPosts = true }: { hasPosts?: boolean }) {
       promptModalOverlayRef.current &&
       promptModalContentRef.current
     ) {
+      if (!promptModalOverlayRef.current.open) {
+        promptModalOverlayRef.current.showModal();
+        promptModalContentRef.current.querySelector<HTMLElement>("[data-dialog-close]")?.focus();
+      }
       gsap.fromTo(
         promptModalOverlayRef.current,
         { opacity: 0 },
@@ -147,7 +149,10 @@ export default function Footer({ hasPosts = true }: { hasPosts?: boolean }) {
       gsap.to(modalOverlayRef.current, {
         opacity: 0,
         duration: 0.2,
-        onComplete: () => setIsModalOpen(false),
+        onComplete: () => {
+          modalOverlayRef.current?.close();
+          setIsModalOpen(false);
+        },
       });
     }
   };
@@ -163,7 +168,10 @@ export default function Footer({ hasPosts = true }: { hasPosts?: boolean }) {
       gsap.to(promptModalOverlayRef.current, {
         opacity: 0,
         duration: 0.2,
-        onComplete: () => setIsPromptModalOpen(false),
+        onComplete: () => {
+          promptModalOverlayRef.current?.close();
+          setIsPromptModalOpen(false);
+        },
       });
     }
   };
@@ -361,10 +369,15 @@ export default function Footer({ hasPosts = true }: { hasPosts?: boolean }) {
       </div>
 
       {isModalOpen && (
-        <div
+        <dialog
           ref={modalOverlayRef}
           onClick={closeModal}
-          className="fixed inset-0 bg-black/80 backdrop-blur-md z-[99999] flex items-center justify-center p-4"
+          onCancel={(event) => {
+            event.preventDefault();
+            closeModal();
+          }}
+          aria-labelledby="open-source-title"
+          className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-black/80 text-foreground backdrop-blur-md open:flex items-center justify-center p-4"
         >
           <div
             ref={modalContentRef}
@@ -379,7 +392,7 @@ export default function Footer({ hasPosts = true }: { hasPosts?: boolean }) {
             >
               <div className="flex items-start justify-between mb-8 space-x-2">
                 <div>
-                  <h2 className="text-3xl sm:text-4xl font-black mb-2 gradient-animated-text">
+                  <h2 id="open-source-title" className="text-3xl sm:text-4xl font-black mb-2 gradient-animated-text">
                     Open Source
                   </h2>
                   <p className="text-gray-400 text-sm sm:text-base">
@@ -388,6 +401,8 @@ export default function Footer({ hasPosts = true }: { hasPosts?: boolean }) {
                 </div>
                 <button
                   onClick={closeModal}
+                  aria-label="Close Open Source"
+                  data-dialog-close
                   className="p-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 hover:border-primary/50 transition-all cursor-pointer group"
                 >
                   <X className="w-5 h-5 text-gray-400 group-hover:text-primary transition-colors" />
@@ -492,14 +507,19 @@ export default function Footer({ hasPosts = true }: { hasPosts?: boolean }) {
               </div>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
 
       {isPromptModalOpen && (
-        <div
+        <dialog
           ref={promptModalOverlayRef}
           onClick={closePromptModal}
-          className="fixed inset-0 bg-black/80 backdrop-blur-md z-[99999] flex items-center justify-center p-4"
+          onCancel={(event) => {
+            event.preventDefault();
+            closePromptModal();
+          }}
+          aria-labelledby="engineered-title"
+          className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-black/80 text-foreground backdrop-blur-md open:flex items-center justify-center p-4"
         >
           <div
             ref={promptModalContentRef}
@@ -514,7 +534,7 @@ export default function Footer({ hasPosts = true }: { hasPosts?: boolean }) {
             >
               <div className="flex items-start justify-between mb-8 space-x-2">
                 <div>
-                  <h2 className="text-3xl sm:text-4xl font-black mb-2 gradient-animated-text">
+                  <h2 id="engineered-title" className="text-3xl sm:text-4xl font-black mb-2 gradient-animated-text">
                     Prompt Engineered
                   </h2>
                   <p className="text-gray-400 text-sm sm:text-base">
@@ -523,6 +543,8 @@ export default function Footer({ hasPosts = true }: { hasPosts?: boolean }) {
                 </div>
                 <button
                   onClick={closePromptModal}
+                  aria-label="Close Prompt Engineered"
+                  data-dialog-close
                   className="p-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 hover:border-secondary/50 transition-all cursor-pointer group"
                 >
                   <X className="w-5 h-5 text-gray-400 group-hover:text-secondary transition-colors" />
@@ -581,7 +603,7 @@ export default function Footer({ hasPosts = true }: { hasPosts?: boolean }) {
               </div>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </footer>
   );

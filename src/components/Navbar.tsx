@@ -155,6 +155,23 @@ export default function Navbar({ hasPosts = true }: { hasPosts?: boolean }) {
         event.preventDefault();
         setMobileMenuOpen(false);
         toggleButtonRef.current?.focus();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const toggle = toggleButtonRef.current;
+      const menu = mobileMenuRef.current;
+      const links = menu?.querySelectorAll<HTMLAnchorElement>("a[href]");
+      if (!toggle || !menu || !links?.length) return;
+
+      const lastLink = links[links.length - 1];
+      const active = document.activeElement;
+      const focusOutside = active !== toggle && !menu.contains(active);
+      const atBoundary = event.shiftKey ? active === toggle : active === lastLink;
+      if (focusOutside || atBoundary) {
+        event.preventDefault();
+        (event.shiftKey ? lastLink : toggle).focus();
       }
     };
 
@@ -286,6 +303,7 @@ export default function Navbar({ hasPosts = true }: { hasPosts?: boolean }) {
             <a
               href={process.env.NEXT_PUBLIC_SOCIAL_GITHUB || "#"}
               target="_blank"
+              aria-label="GitHub"
               className="text-gray-400 hover:text-white cursor-pointer transition-colors transform hover:scale-110"
             >
               <Github className="w-6 h-6" />
@@ -293,6 +311,7 @@ export default function Navbar({ hasPosts = true }: { hasPosts?: boolean }) {
             <a
               href={process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN || "#"}
               target="_blank"
+              aria-label="LinkedIn"
               className="text-gray-400 hover:text-white cursor-pointer transition-colors transform hover:scale-110"
             >
               <Linkedin className="w-6 h-6" />
@@ -300,12 +319,14 @@ export default function Navbar({ hasPosts = true }: { hasPosts?: boolean }) {
             <a
               href={process.env.NEXT_PUBLIC_SOCIAL_DEVTO || "#"}
               target="_blank"
+              aria-label="Dev.to"
               className="text-gray-400 hover:text-white cursor-pointer transition-colors transform hover:scale-110"
             >
               <DevToIcon />
             </a>
             <a
               href="#contact"
+              aria-label="Contact"
               onClick={(e) => {
                 e.preventDefault();
                 setMobileMenuOpen(false);

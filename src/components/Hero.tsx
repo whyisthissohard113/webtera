@@ -128,7 +128,6 @@ export default function Hero() {
               rotateX: progress * 10,
               y: progress * 20,
               z: -progress * 100,
-              opacity: 1 - progress * 0.4,
             });
           }
 
@@ -169,7 +168,6 @@ export default function Hero() {
             gsap.set(buttonsRef.current, {
               y: progress * 20,
               z: -progress * 50,
-              opacity: 1 - progress * 0.5,
             });
           }
 
@@ -177,7 +175,6 @@ export default function Hero() {
             gsap.set(statsRef.current, {
               rotateX: progress * 20,
               y: progress * 20,
-              opacity: 1 - progress * 0.5,
             });
           }
         },
@@ -217,10 +214,10 @@ export default function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="relative flex items-center pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 md:pb-6 perspective-1000"
+      className="relative flex items-center overflow-x-clip pt-24 sm:pt-28 md:pt-32 pb-16 sm:pb-20 md:pb-6 perspective-1000"
     >
       <div
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full grid lg:grid-cols-[80%_20%] gap-8 items-center"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full grid lg:grid-cols-[minmax(0,4fr)_minmax(0,1fr)] gap-8 items-center"
         style={{ perspective: "1200px" }}
       >
         <div

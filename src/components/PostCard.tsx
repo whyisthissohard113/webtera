@@ -26,6 +26,15 @@ interface PostCardProps {
   isMobile: boolean;
 }
 
+const desktopRotations = [
+  { rotateX: -8, rotateY: 12, rotateZ: -3 },
+  { rotateX: 6, rotateY: -10, rotateZ: 4 },
+  { rotateX: -5, rotateY: 8, rotateZ: -2 },
+  { rotateX: 10, rotateY: -6, rotateZ: 3 },
+  { rotateX: -7, rotateY: -9, rotateZ: -4 },
+  { rotateX: 5, rotateY: 11, rotateZ: 2 },
+];
+
 export default function PostCard({ post, index, isMobile }: PostCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLDivElement>(null);
@@ -35,24 +44,6 @@ export default function PostCard({ post, index, isMobile }: PostCardProps) {
   const metaRef = useRef<HTMLDivElement>(null);
   const tagsRef = useRef<HTMLDivElement>(null);
   const readMoreRef = useRef<HTMLDivElement>(null);
-
-  const staggerDelay = index * 0.08;
-
-  const getRandomRotation = () => {
-    const rotations = [
-      { rotateX: -8, rotateY: 12, rotateZ: -3 },
-      { rotateX: 6, rotateY: -10, rotateZ: 4 },
-      { rotateX: -5, rotateY: 8, rotateZ: -2 },
-      { rotateX: 10, rotateY: -6, rotateZ: 3 },
-      { rotateX: -7, rotateY: -9, rotateZ: -4 },
-      { rotateX: 5, rotateY: 11, rotateZ: 2 },
-    ];
-    return rotations[index % rotations.length];
-  };
-
-  const rotation = isMobile
-    ? { rotateX: 0, rotateY: 0, rotateZ: 0 }
-    : getRandomRotation();
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -65,6 +56,11 @@ export default function PostCard({ post, index, isMobile }: PostCardProps) {
 
   useEffect(() => {
     if (!cardRef.current) return;
+
+    const staggerDelay = index * 0.08;
+    const rotation = isMobile
+      ? { rotateX: 0, rotateY: 0, rotateZ: 0 }
+      : desktopRotations[index % desktopRotations.length];
 
     const ctx = gsap.context(() => {
       gsap.set(cardRef.current, {
@@ -242,7 +238,7 @@ export default function PostCard({ post, index, isMobile }: PostCardProps) {
     }, cardRef);
 
     return () => ctx.revert();
-  }, [index, isMobile, staggerDelay, rotation]);
+  }, [index, isMobile]);
 
   return (
     <div

@@ -145,6 +145,7 @@ function SkillCard({ skill, index, isMobile }: SkillCardProps) {
   const paraRef = useRef<HTMLParagraphElement>(null);
   const detailsRef = useRef<HTMLDivElement>(null);
   const linkRef = useRef<HTMLDivElement>(null);
+  const projectLinkRef = useRef<HTMLAnchorElement>(null);
   const circlesRef = useRef<HTMLDivElement>(null);
 
   const mousePos = useRef({ x: 0, y: 0 });
@@ -300,6 +301,11 @@ function SkillCard({ skill, index, isMobile }: SkillCardProps) {
             [enterStart, enterEnd, exitStart, exitEnd],
             [0, 1, 1, 0]
           );
+          const projectLink = projectLinkRef.current;
+          const tabIndex = p >= rangeStart && p < rangeEnd && opacity >= 0.75 ? 0 : -1;
+          if (projectLink && projectLink.tabIndex !== tabIndex) {
+            projectLink.tabIndex = tabIndex;
+          }
           const x = isMobile
             ? 0
             : getValue(
@@ -543,7 +549,9 @@ function SkillCard({ skill, index, isMobile }: SkillCardProps) {
 
         <div ref={linkRef} style={{ transformStyle: "preserve-3d" }}>
           <Link
+            ref={projectLinkRef}
             href="#contact"
+            tabIndex={index === 0 ? 0 : -1}
             className="inline-flex items-center gap-2 sm:gap-3 text-base sm:text-lg font-bold hover:gap-4 sm:hover:gap-6 transition-all duration-300 group w-fit cursor-pointer"
             style={{ color: skill.color }}
           >
@@ -652,7 +660,7 @@ function NavigationDot({ skill, index, containerRef }: NavigationDotProps) {
   }, [index, skill.color]);
 
   return (
-    <button key={skill.id} className="relative group" onClick={() => {}}>
+    <div aria-hidden="true" className="relative group">
       <div
         ref={dotRef}
         className="w-3 h-3 rounded-full bg-white/20 group-hover:bg-white/50 transition-colors"
@@ -660,7 +668,7 @@ function NavigationDot({ skill, index, containerRef }: NavigationDotProps) {
       <div className="absolute bottom-full mb-4 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity text-xs font-mono whitespace-nowrap bg-black px-2 py-1 rounded border border-white/10">
         {skill.title}
       </div>
-    </button>
+    </div>
   );
 }
 

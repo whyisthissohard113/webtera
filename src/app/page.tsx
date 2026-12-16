@@ -1,8 +1,10 @@
+import About from "@/components/About";
 import {
   DeferredBackgroundEffects,
   DeferredFloatingElements,
 } from "@/components/DeferredEffects";
 import DevToPosts from "@/components/DevToPosts";
+import Hero from "@/components/Hero";
 import { getDevToCover } from "@/lib/devToCover";
 import site from "@/lib/site.json";
 import type { Metadata } from "next";
@@ -103,15 +105,9 @@ async function getDevToPosts() {
   }
 }
 
-const Hero = dynamic(() => import("@/components/Hero"), {
-  loading: () => null,
-});
-
 const Navbar = dynamic(() => import("@/components/Navbar"), {
   loading: () => null,
 });
-
-import About from "@/components/About";
 
 const Contact = dynamic(() => import("@/components/Contact"), {
   loading: () => null,

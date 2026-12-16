@@ -16,7 +16,7 @@ export default function TechStack3D() {
     // Animations only for Desktop/Tablet (> 768px)
     mm.add(
       "(min-width: 768px)",
-      (context) => {
+      () => {
         // Entrance Animation
         gsap.from(".floating-card", {
           y: 100,
