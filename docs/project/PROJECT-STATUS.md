@@ -1,6 +1,6 @@
 ﻿# Webtera project status
 
-Updated 15 December 2026. Mission 10 implementation and independent QA are recorded on `optimization/webtera-performance`. Production release remains gated.
+Updated 16 December 2026. Mission 11 implementation, QA and auditor confirmation are recorded on `optimization/webtera-performance`. Production release remains gated.
 
 | Mission | Status | Evidence |
 |---|---|---|
@@ -14,6 +14,7 @@ Updated 15 December 2026. Mission 10 implementation and independent QA are recor
 | 08 · Hero paint and startup JavaScript | Implemented locally, measurement recorded | [Hero/JS report](../reports/MISSION-08-HERO-JAVASCRIPT.md) |
 | 09 · Animation/JS idle work and below-fold hydration (WT-09 continuation) | Implemented and QA-verified locally. The dependency slice moved to 10A. | [Baseline profile](../reports/MISSION-09-BASELINE-PROFILE.md) · [Animation/JS](../reports/MISSION-09-ANIMATION-JS.md) · [Below-fold](../reports/MISSION-09-BELOWFOLD.md) · [QA](../reports/MISSION-09-QA.md) · [Closeout](../reports/MISSION-09-ANIMATION-MAINTHREAD.md) |
 | 10 · Asset and dependency optimisation | Implemented, 10F conditional local validation complete | [Closeout](../reports/MISSION-10-ASSET-DEPENDENCY-OPTIMISATION.md) |
+| 11 ? SEO, accessibility and layout stability | Implemented locally, QA/auditor pass-with-observations | [Closeout](../reports/MISSION-11-SEO-ACCESSIBILITY-LAYOUT.md) |
 
 Mission 05 resolves Next.js 16.5.0 and Sharp 0.35.6, restricts the image optimiser and hardens contact and status locally. Normal npm clean install, production-mode build, TypeScript and ESLint passed. Forty mocked cases passed.
 
@@ -27,13 +28,15 @@ Mission 09 keeps the LCP fix and reduces startup work. 09B/09C gate/pause contin
 
 Mission 10 removed the unused Three graph and Axios, updated source-map-js to 1.3.0, and added reduced-motion and mobile menu semantics. All six paired Lighthouse comparisons measured 20,785 fewer JavaScript bytes (7.0%). Mobile and desktop TBT medians fell, with broad ranges and a reversal in one pair per device. Clean install, build, TypeScript, lint and mocked contact checks passed. The production audit reports zero advisories.
 
+Mission 11 fixed the reproduced `section#process` CLS by making `About` a static import (15-run before/after: max CLS 0.222340 -> 0.00000592, no masking). It added mobile-menu focus-visible/Escape/focus restoration, corrected SkillsShowcase reduced-motion switching in both directions with listener/rAF cleanup, disabled pulse/spin under reduced motion, and fixed confirmed settled-state contrast on About/Footer. It also removed the obsolete Axios footer credit and hid Posts nav/footer links when DEV posts are absent. 11D profiling found no safe measurable main-thread micro-fix (dominant cost: React/Next hydration + GSAP + style/layout; high variance) and made no perf claim. 11E QA/auditor passed with observations.
+
 ## Outstanding blockers
 
 - **Privacy review required.** `/privacy` is a visibly marked draft. Publication needs legal review plus owner input on retention period, entity details, processor and cross-border position, cookie statement and contact address. The draft banner must not ship as final.
 - **Owner dashboard and operator action.** Remove `NEXT_PUBLIC_IUBENDA_POLICY_ID`, `NEXT_PUBLIC_GA_MEASUREMENT_ID` and `STATUS_API_SECRET` from Vercel, review Analytics/Speed Insights collection, remove any `POST /api/status` firewall rule, and confirm no desktop tracker still runs on any workstation.
 - **Development dependency audit.** Seven transitive development findings remain. The authorised dependency work is complete and the current production audit is clean.
-- **Performance and layout.** Mobile blocking work remains high at 1,938 ms median. The independent desktop lab reproduced the Process-section shift at CLS 0.2223 on both revisions. Prior contrast failures need a targeted visual and accessibility check. See the [Mission 10 closeout](../reports/MISSION-10-ASSET-DEPENDENCY-OPTIMISATION.md).
-- **Interaction and accessibility.** Reduced-motion gradient/code-rain CSS and menu ARIA are in place. Mobile toggle focus visibility, Escape handling, live motion preference changes and full screen-reader/real-device testing remain open.
+- **Performance and layout.** The confirmed Mission 10/11A `section#process` insertion CLS is fixed locally (evidence-backed), but desktop decorative overflow (~64px in 11E sample) and one outlier Lighthouse desktop CLS run seen during 11D remain observation items for human/controlled recheck. Mobile main-thread/TBT remains high (11D/11E local medians show high variance; no perf-win claim). See the [Mission 11 closeout](../reports/MISSION-11-SEO-ACCESSIBILITY-LAYOUT.md).
+- **Interaction and accessibility.** Mission 11 added mobile-toggle focus-visible, Escape/focus restoration, both-direction reduced-motion handling for SkillsShowcase, and pulse/spin reduced-motion disabling; 11B/11E QA verified these flows with 0 console errors. Remaining: real-device/screen-reader/manual keyboard-only confirmation, human check of mocked 400/500 contact error-state rendering (11E heuristic inconclusive), and confirmation of Hero reveal contrast in real browser.
 - **Release security gate (WT-13).** Vercel runtime/installer evidence, dependency findings, contact rate limiting and a patched rollback target remain unverified. No deployment or merge.
 - **Evidence limits.** Browser and Lighthouse evidence is local. Live production delivery, Vercel runtime and release remain unverified.
 

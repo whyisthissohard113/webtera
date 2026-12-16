@@ -35,11 +35,15 @@ const navLinks = [
   { name: "Posts", href: "#posts" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ hasPosts = true }: { hasPosts?: boolean }) {
+  const visibleNavLinks = hasPosts
+    ? navLinks
+    : navLinks.filter((link) => link.href !== "#posts");
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { cycleTheme } = useBackground();
   const navRef = useRef<HTMLElement>(null);
+  const toggleButtonRef = useRef<HTMLButtonElement>(null);
   const hamburgerLine1Ref = useRef<HTMLSpanElement>(null);
   const hamburgerLine2Ref = useRef<HTMLSpanElement>(null);
   const hamburgerLine3Ref = useRef<HTMLSpanElement>(null);
@@ -143,6 +147,23 @@ export default function Navbar() {
     }
   }, [mobileMenuOpen]);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMobileMenuOpen(false);
+        toggleButtonRef.current?.focus();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileMenuOpen]);
+
   return (
     <>
       <nav
@@ -172,7 +193,7 @@ export default function Navbar() {
 
           {/* Desktop Menu - Minimal & Modern */}
           <div className="hidden md:flex items-center gap-6 lg:gap-8">
-            {navLinks.map((item) => (
+            {visibleNavLinks.map((item) => (
               <Link
                 key={item.name}
                 href={item.href}
@@ -198,7 +219,8 @@ export default function Navbar() {
           {/* Mobile Menu Toggle */}
           <div className="md:hidden flex items-center gap-3">
             <button
-              className="text-white relative z-50 p-2 cursor-pointer focus:outline-none"
+              ref={toggleButtonRef}
+              className="text-white relative z-50 p-2 cursor-pointer rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D1117]"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle mobile menu"
               aria-expanded={mobileMenuOpen}
@@ -235,7 +257,7 @@ export default function Navbar() {
           ref={mobileMenuContentRef}
           className="flex flex-col items-center gap-8 text-center"
         >
-          {navLinks.map((item, i) => (
+          {visibleNavLinks.map((item, i) => (
             <div
               key={item.name}
               ref={(el) => {
@@ -245,7 +267,10 @@ export default function Navbar() {
               <Link
                 href={item.href}
                 className="text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 hover:to-primary transition-colors cursor-pointer tracking-tight"
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  toggleButtonRef.current?.focus();
+                }}
               >
                 {item.name}
               </Link>
@@ -254,7 +279,7 @@ export default function Navbar() {
 
           <div
             ref={(el) => {
-              mobileMenuLinksRef.current[navLinks.length] = el;
+              mobileMenuLinksRef.current[visibleNavLinks.length] = el;
             }}
             className="flex gap-8 mt-8"
           >
@@ -288,6 +313,7 @@ export default function Navbar() {
                 if (element) {
                   element.scrollIntoView({ behavior: "smooth" });
                 }
+                toggleButtonRef.current?.focus();
               }}
               className="text-gray-400 hover:text-white cursor-pointer transition-colors transform hover:scale-110"
             >

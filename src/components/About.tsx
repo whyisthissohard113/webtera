@@ -273,7 +273,7 @@ function ExperienceCard({
               ref={iconRef}
               style={{ transform: isMobile ? "none" : "translateZ(10px)" }}
             >
-              <exp.icon className="w-5 h-5 text-gray-500 group-hover/card:text-primary transition-colors" />
+              <exp.icon className="w-5 h-5 text-gray-400 group-hover/card:text-primary transition-colors" />
             </div>
           </div>
           <h3
@@ -289,7 +289,7 @@ function ExperienceCard({
             {exp.company}
           </div>
           <p
-            className="text-sm text-gray-500 leading-relaxed group-hover/card:text-gray-400 transition-colors"
+            className="text-sm text-gray-400 leading-relaxed transition-colors"
             style={{ transform: isMobile ? "none" : "translateZ(8px)" }}
           >
             {exp.description}

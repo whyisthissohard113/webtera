@@ -79,9 +79,7 @@ const Navbar = dynamic(() => import("@/components/Navbar"), {
   loading: () => null,
 });
 
-const About = dynamic(() => import("@/components/About"), {
-  loading: () => null,
-});
+import About from "@/components/About";
 
 const Contact = dynamic(() => import("@/components/Contact"), {
   loading: () => null,
@@ -108,7 +106,7 @@ export default async function Home() {
   return (
     <>
       <DeferredBackgroundEffects />
-      <Navbar />
+      <Navbar hasPosts={posts.length > 0} />
 
       <main className="text-foreground selection:bg-primary/30 relative">
         <DeferredFloatingElements />
@@ -119,7 +117,7 @@ export default async function Home() {
         <ReadyToStart />
         <DevToPosts posts={posts} />
         <Contact />
-        <Footer />
+        <Footer hasPosts={posts.length > 0} />
       </main>
     </>
   );

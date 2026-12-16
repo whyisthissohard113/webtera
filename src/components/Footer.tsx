@@ -67,12 +67,6 @@ const openSourceLibraries = [
     category: "Language",
   },
   {
-    name: "Axios",
-    description: "Promise-based HTTP client",
-    url: "https://axios-http.com",
-    category: "HTTP",
-  },
-  {
     name: "React Hook Form",
     description: "Performant forms with easy validation",
     url: "https://react-hook-form.com",
@@ -98,7 +92,7 @@ const openSourceLibraries = [
   },
 ];
 
-export default function Footer() {
+export default function Footer({ hasPosts = true }: { hasPosts?: boolean }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isPromptModalOpen, setIsPromptModalOpen] = useState(false);
   const { cycleTheme } = useBackground();
@@ -260,15 +254,17 @@ export default function Footer() {
                   <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="#posts"
-                  className="relative group hover:text-primary transition-colors cursor-pointer inline-block"
-                >
-                  Posts
-                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
-                </Link>
-              </li>
+              {hasPosts && (
+                <li>
+                  <Link
+                    href="#posts"
+                    className="relative group hover:text-primary transition-colors cursor-pointer inline-block"
+                  >
+                    Posts
+                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link
                   href="/privacy"
@@ -478,19 +474,19 @@ export default function Footer() {
                         <h4 className="text-lg font-black text-white group-hover:text-primary transition-colors">
                           {lib.name}
                         </h4>
-                        <ExternalLink className="w-4 h-4 text-gray-500 group-hover:text-primary transition-colors opacity-0 group-hover:opacity-100" />
+                        <ExternalLink className="w-4 h-4 text-gray-400 group-hover:text-primary transition-colors opacity-0 group-hover:opacity-100" />
                       </div>
-                      <p className="text-xs text-gray-500 mb-3 uppercase tracking-wider">
+                      <p className="text-xs text-gray-400 mb-3 uppercase tracking-wider">
                         {lib.category}
                       </p>
-                      <p className="text-sm text-gray-400">{lib.description}</p>
+                      <p className="text-sm text-gray-300">{lib.description}</p>
                     </div>
                   </a>
                 ))}
               </div>
 
               <div className="mt-8 pt-6 border-t border-white/10 text-center">
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-gray-400">
                   When building technology becomes evolution!
                 </p>
               </div>

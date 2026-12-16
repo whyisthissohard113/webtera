@@ -196,6 +196,7 @@ function SkillCard({ skill, index, isMobile }: SkillCardProps) {
       let rafId: number | null = null;
       let reduceMotion = false;
       let mediaQuery: MediaQueryList | null = null;
+      let mouseListenerAttached = false;
 
       const updateMouseRotation = () => {
         if (contentRef.current && !isMobile && !reduceMotion) {
@@ -252,12 +253,27 @@ function SkillCard({ skill, index, isMobile }: SkillCardProps) {
         }
       };
 
+      const attachMouseListener = () => {
+        if (!cardRef.current || mouseListenerAttached || isMobile || reduceMotion) return;
+        cardRef.current.addEventListener("mousemove", handleMouseMove, {
+          passive: true,
+        });
+        mouseListenerAttached = true;
+      };
+
+      const detachMouseListener = () => {
+        if (!cardRef.current || !mouseListenerAttached) return;
+        cardRef.current.removeEventListener("mousemove", handleMouseMove);
+        mouseListenerAttached = false;
+      };
+
       const handleMotionPreferenceChange = (event: MediaQueryListEvent) => {
         reduceMotion = event.matches;
         if (reduceMotion) {
           targetRotateX = 0;
           targetRotateY = 0;
           mousePos.current = { x: 0, y: 0 };
+          detachMouseListener();
           if (rafId !== null) {
             cancelAnimationFrame(rafId);
             rafId = null;
@@ -265,6 +281,9 @@ function SkillCard({ skill, index, isMobile }: SkillCardProps) {
           if (contentRef.current) {
             gsap.set(contentRef.current, { rotateX: 0, rotateY: 0 });
           }
+        } else {
+          // Restore interactive tilt when motion is allowed again (desktop only).
+          attachMouseListener();
         }
       };
 
@@ -396,16 +415,12 @@ function SkillCard({ skill, index, isMobile }: SkillCardProps) {
         mediaQuery.addEventListener("change", handleMotionPreferenceChange);
       }
 
-      if (cardRef.current && !isMobile && !reduceMotion) {
-        cardRef.current.addEventListener("mousemove", handleMouseMove, {
-          passive: true,
-        });
+      if (!isMobile && !reduceMotion) {
+        attachMouseListener();
       }
 
       return () => {
-        if (cardRef.current) {
-          cardRef.current.removeEventListener("mousemove", handleMouseMove);
-        }
+        detachMouseListener();
         if (rafId !== null) {
           cancelAnimationFrame(rafId);
           rafId = null;

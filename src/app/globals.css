@@ -216,7 +216,9 @@ html.lenis body {
   .gradient-animated,
   .gradient-animated-text,
   .gradient-animated-glow,
-  .animate-code-rain {
+  .animate-code-rain,
+  .animate-pulse,
+  .animate-spin {
     animation: none;
   }
 }
