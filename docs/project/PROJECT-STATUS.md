@@ -1,6 +1,6 @@
 ﻿# Webtera project status
 
-Updated 16 December 2026. Mission 11 implementation, QA and auditor confirmation are recorded on `optimization/webtera-performance`. Production release remains gated.
+Updated 16 December 2026. Mission 12 owner decisions, implementation and verification are recorded on `optimization/webtera-performance`. Production release and privacy publication remain gated.
 
 | Mission | Status | Evidence |
 |---|---|---|
@@ -14,7 +14,8 @@ Updated 16 December 2026. Mission 11 implementation, QA and auditor confirmation
 | 08 · Hero paint and startup JavaScript | Implemented locally, measurement recorded | [Hero/JS report](../reports/MISSION-08-HERO-JAVASCRIPT.md) |
 | 09 · Animation/JS idle work and below-fold hydration (WT-09 continuation) | Implemented and QA-verified locally. The dependency slice moved to 10A. | [Baseline profile](../reports/MISSION-09-BASELINE-PROFILE.md) · [Animation/JS](../reports/MISSION-09-ANIMATION-JS.md) · [Below-fold](../reports/MISSION-09-BELOWFOLD.md) · [QA](../reports/MISSION-09-QA.md) · [Closeout](../reports/MISSION-09-ANIMATION-MAINTHREAD.md) |
 | 10 · Asset and dependency optimisation | Implemented, 10F conditional local validation complete | [Closeout](../reports/MISSION-10-ASSET-DEPENDENCY-OPTIMISATION.md) |
-| 11 ? SEO, accessibility and layout stability | Implemented locally, QA/auditor pass-with-observations | [Closeout](../reports/MISSION-11-SEO-ACCESSIBILITY-LAYOUT.md) |
+| 11 · SEO, accessibility and layout stability | Implemented locally, QA/auditor pass-with-observations | [Closeout](../reports/MISSION-11-SEO-ACCESSIBILITY-LAYOUT.md) |
+| 12 · Canonical hostname, privacy review and dependencies | Implemented locally, pending release and legal review | [Closeout](../reports/MISSION-12-CLOSEOUT.md) · [Privacy review](../reports/MISSION-12-PRIVACY-LEGAL-REVIEW.md) |
 
 Mission 05 resolves Next.js 16.5.0 and Sharp 0.35.6, restricts the image optimiser and hardens contact and status locally. Normal npm clean install, production-mode build, TypeScript and ESLint passed. Forty mocked cases passed.
 
@@ -30,11 +31,14 @@ Mission 10 removed the unused Three graph and Axios, updated source-map-js to 1.
 
 Mission 11 fixed the reproduced `section#process` CLS by making `About` a static import (15-run before/after: max CLS 0.222340 -> 0.00000592, no masking). It added mobile-menu focus-visible/Escape/focus restoration, corrected SkillsShowcase reduced-motion switching in both directions with listener/rAF cleanup, disabled pulse/spin under reduced motion, and fixed confirmed settled-state contrast on About/Footer. It also removed the obsolete Axios footer credit and hid Posts nav/footer links when DEV posts are absent. 11D profiling found no safe measurable main-thread micro-fix (dominant cost: React/Next hydration + GSAP + style/layout; high variance) and made no perf claim. 11E QA/auditor passed with observations.
 
+Mission 12 aligned metadata, structured data, robots and sitemap with `https://webtera.vercel.app`. The first-party policy draft has a `noindex` directive and is excluded from the sitemap. Three owner-approved unused dependencies and their orphaned dependencies were removed from both lockfiles.
+
 ## Outstanding blockers
 
-- **Privacy review required.** `/privacy` is a visibly marked draft. Publication needs legal review plus owner input on retention period, entity details, processor and cross-border position, cookie statement and contact address. The draft banner must not ship as final.
+- **Privacy review required.** `/privacy` is visibly marked pending legal review and has `noindex`. Confirm responsible party, grounds for processing, retention, provider arrangements, deployment cookies, transfer safeguards and rights handling before publication. See the [legal checklist](../reports/MISSION-12-PRIVACY-LEGAL-REVIEW.md).
+- **Domain redirects.** The canonical origin is owner-approved and the branch is aligned. The two `.co.za` web hosts currently redirect to a suspension page. Alias routing and any permanent redirect require separate infrastructure approval. Preserve the business email.
 - **Owner dashboard and operator action.** Remove `NEXT_PUBLIC_IUBENDA_POLICY_ID`, `NEXT_PUBLIC_GA_MEASUREMENT_ID` and `STATUS_API_SECRET` from Vercel, review Analytics/Speed Insights collection, remove any `POST /api/status` firewall rule, and confirm no desktop tracker still runs on any workstation.
-- **Development dependency audit.** Seven transitive development findings remain. The authorised dependency work is complete and the current production audit is clean.
+- **Development dependency audit.** Eight transitive development findings were reported in Mission 12. The production audit returned zero advisories. See the [Mission 12 closeout](../reports/MISSION-12-CLOSEOUT.md) for details.
 - **Performance and layout.** The confirmed Mission 10/11A `section#process` insertion CLS is fixed locally (evidence-backed), but desktop decorative overflow (~64px in 11E sample) and one outlier Lighthouse desktop CLS run seen during 11D remain observation items for human/controlled recheck. Mobile main-thread/TBT remains high (11D/11E local medians show high variance; no perf-win claim). See the [Mission 11 closeout](../reports/MISSION-11-SEO-ACCESSIBILITY-LAYOUT.md).
 - **Interaction and accessibility.** Mission 11 added mobile-toggle focus-visible, Escape/focus restoration, both-direction reduced-motion handling for SkillsShowcase, and pulse/spin reduced-motion disabling; 11B/11E QA verified these flows with 0 console errors. Remaining: real-device/screen-reader/manual keyboard-only confirmation, human check of mocked 400/500 contact error-state rendering (11E heuristic inconclusive), and confirmation of Hero reveal contrast in real browser.
 - **Release security gate (WT-13).** Vercel runtime/installer evidence, dependency findings, contact rate limiting and a patched rollback target remain unverified. No deployment or merge.

@@ -30,7 +30,6 @@ const nextConfig: NextConfig = {
     optimizePackageImports: [
       "gsap",
       "lucide-react",
-      "@floating-ui/react",
     ],
     optimizeCss: true,
   },

@@ -1,3 +1,5 @@
+import site from "@/lib/site.json";
+
 export default function PersonSchema() {
   const githubUrl = process.env.NEXT_PUBLIC_SOCIAL_GITHUB;
   const linkedinUrl = process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN;
@@ -20,7 +22,7 @@ export default function PersonSchema() {
     "@type": "Person",
     name: "Damian Naidoo",
     jobTitle: "Web Developer",
-    url: "https://webtera.co.za",
+    url: site.url,
   };
 
   if (sameAs.length > 0) {

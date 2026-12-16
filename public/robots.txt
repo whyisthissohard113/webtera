@@ -3,7 +3,7 @@ User-agent: *
 Allow: /
 
 # Host
-Host: https://webtera.co.za
+Host: https://webtera.vercel.app
 
 # Sitemaps
-Sitemap: https://webtera.co.za/sitemap.xml
+Sitemap: https://webtera.vercel.app/sitemap.xml

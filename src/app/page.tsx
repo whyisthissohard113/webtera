@@ -4,7 +4,39 @@ import {
 } from "@/components/DeferredEffects";
 import DevToPosts from "@/components/DevToPosts";
 import { getDevToCover } from "@/lib/devToCover";
+import site from "@/lib/site.json";
+import type { Metadata } from "next";
 import dynamic from "next/dynamic";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "/",
+    title: site.title,
+    description: site.description,
+    siteName: "Webtera",
+    images: [site.socialImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: site.title,
+    description: site.description,
+    images: [site.socialImage],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+};
 
 async function getDevToPosts() {
   try {

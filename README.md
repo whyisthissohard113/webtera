@@ -13,8 +13,8 @@
 - 🎭 **GSAP Animations** - Advanced 3D animations and scroll-triggered effects
 - 📱 **Fully Responsive** - Optimized for all devices (mobile, tablet, desktop)
 - ⚡ **Performance Optimized** - Built with Next.js 16 for optimal speed
-- 📧 **Contact Form** - Integrated contact form with Cloudflare Turnstile
-- 🔒 **First-party Privacy Notice** - Draft notice served from `/privacy`
+- 📧 **Contact Form** - Validated contact form with server-side Resend delivery
+- 🔒 **First-party Privacy Policy** - Draft pending legal review at `/privacy`
 - 🌐 **SEO Optimized** - Complete SEO setup with sitemap generation
 - 🎨 **Custom Scrollbar** - Beautiful gradient scrollbars throughout
 
@@ -36,12 +36,10 @@
 ### Forms & Validation
 
 - **[React Hook Form](https://react-hook-form.com/)** - Performant forms
-- **[React Turnstile](https://github.com/marsidev/react-turnstile)** - Cloudflare Turnstile integration
 
 ### Other
 
-- **[Axios](https://axios-http.com/)** - HTTP client
-- **[Nodemailer](https://nodemailer.com/)** - Email sending
+- **[Resend](https://resend.com/)** - Contact email delivery through the server-side API
 - **[Next Sitemap](https://github.com/iamvishnusankar/next-sitemap)** - Sitemap generation
 
 ## 📋 Prerequisites
@@ -73,26 +71,7 @@
 
 3. **Set up environment variables**
 
-   Create a `.env.local` file in the root directory:
-
-   ```env
-   # Contact Form (Brevo/SendGrid)
-   SMTP_HOST=smtp-relay.brevo.com
-   SMTP_PORT=587
-   SMTP_USER=your_email@example.com
-   SMTP_PASS=your_password
-   SMTP_FROM=your_email@example.com
-   SMTP_TO=recipient@example.com
-
-   # Cloudflare Turnstile
-   NEXT_PUBLIC_TURNSTILE_SITE_KEY=your_site_key
-   TURNSTILE_SECRET_KEY=your_secret_key
-
-   # Social Links
-   NEXT_PUBLIC_SOCIAL_GITHUB=https://github.com/yourusername
-   NEXT_PUBLIC_SOCIAL_LINKEDIN=https://linkedin.com/in/yourprofile
-   NEXT_PUBLIC_SOCIAL_DEVTO=https://dev.to/yourusername
-   ```
+   Copy [`.env.example`](.env.example) to `.env.local` in the repository root. Configure Resend and the enquiry inbox for environments authorised to send mail. The social links and DEV Community feed are optional.
 
 4. **Run the development server**
 
@@ -147,12 +126,10 @@ stackbyte-website/
 
 ### Environment Variables for Production
 
-Make sure to set all environment variables in your deployment platform:
+Use the variables in [`.env.example`](.env.example) for the authorised deployment environment.
 
-- `SMTP_*` - Email configuration
-- `NEXT_PUBLIC_TURNSTILE_SITE_KEY` - Cloudflare Turnstile
-- `TURNSTILE_SECRET_KEY` - Cloudflare Turnstile secret
-- `NEXT_PUBLIC_SOCIAL_*` - Social media links
+- `RESEND_API_KEY`, `EMAIL_FROM` and `CONTACT_EMAIL` configure contact email on the server.
+- `NEXT_PUBLIC_SOCIAL_*` and `DEVTO_USERNAME` configure optional social links and the DEV Community feed.
 
 ## 📝 Available Scripts
 
@@ -165,19 +142,15 @@ Make sure to set all environment variables in your deployment platform:
 
 ### Privacy
 
-The privacy notice is served from the first-party `/privacy` route (`src/app/privacy/page.tsx`) and is linked from the contact form and footer. The notice is a draft pending legal review; do not treat it as a final or compliance-approved policy.
+The first-party `/privacy` route is linked from the contact form and footer. The draft has `noindex` and is omitted from the sitemap pending legal review and publication approval.
 
 ### Availability
 
 The real-time availability indicator, status API, navbar polling and desktop tracker were retired. The site no longer exposes availability status or polls a status endpoint.
 
-### Email Setup (Brevo)
+### Canonical URL and sitemap
 
-See [`BREVO-SMTP-SETUP.md`](BREVO-SMTP-SETUP.md) for detailed email configuration instructions.
-
-### Sitemap
-
-The sitemap is automatically generated on build using `next-sitemap`. Configuration is in `next-sitemap.config.js`.
+The canonical production origin is [webtera.vercel.app](https://webtera.vercel.app). [`src/lib/site.json`](src/lib/site.json) supplies the origin for page metadata, structured data and `next-sitemap`. The production build generates the sitemap and `robots.txt` using [`next-sitemap.config.js`](next-sitemap.config.js).
 
 ## 🤝 Contributing
 
