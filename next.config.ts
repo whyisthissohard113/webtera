@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { devToCoverPatterns } from "./src/lib/devToCover";
 
 const nextConfig: NextConfig = {
   compress: true,
@@ -18,19 +19,11 @@ const nextConfig: NextConfig = {
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     qualities: [75, 85, 90, 95, 100],
     minimumCacheTTL: 60,
-    dangerouslyAllowSVG: true,
+    dangerouslyAllowSVG: false,
+    maximumRedirects: 0,
     contentDispositionType: "attachment",
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "res.cloudinary.com",
-      },
-      {
-        protocol: "https",
-        hostname: "**.dev.to",
-      },
-    ],
+    remotePatterns: devToCoverPatterns,
   },
 
   experimental: {
@@ -80,24 +73,6 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/icon.svg",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-        ],
-      },
-      {
-        source: "/_next/static/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-        ],
-      },
-      {
-        source: "/_next/image/:path*",
         headers: [
           {
             key: "Cache-Control",
